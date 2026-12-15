@@ -1,7 +1,7 @@
 ﻿Timing is on.
 Pager usage is off.
 === KPI 1: Net POS Sales ===
-                                                          QUERY PLAN                                                           
+                                                          QUERY PLAN
 -------------------------------------------------------------------------------------------------------------------------------
  Aggregate  (cost=547.90..547.91 rows=1 width=32) (actual time=118.113..118.114 rows=1 loops=1)
    Buffers: shared read=287
@@ -15,7 +15,7 @@ Pager usage is off.
 
 Time: 141.742 ms
 === KPI 2: Completed Online Sales ===
-                                                           QUERY PLAN                                                            
+                                                           QUERY PLAN
 ---------------------------------------------------------------------------------------------------------------------------------
  Aggregate  (cost=245.62..245.62 rows=1 width=32) (actual time=39.527..39.528 rows=1 loops=1)
    Buffers: shared read=119
@@ -29,7 +29,7 @@ Time: 141.742 ms
 
 Time: 47.075 ms
 === KPI 3: On-Time Delivery Rate ===
-                                                           QUERY PLAN                                                            
+                                                           QUERY PLAN
 ---------------------------------------------------------------------------------------------------------------------------------
  Aggregate  (cost=280.54..280.55 rows=1 width=32) (actual time=43.028..43.029 rows=1 loops=1)
    Buffers: shared read=128
@@ -43,7 +43,7 @@ Time: 47.075 ms
 
 Time: 56.182 ms
 === KPI 4: Stockout Rate ===
-                                                         QUERY PLAN                                                          
+                                                         QUERY PLAN
 -----------------------------------------------------------------------------------------------------------------------------
  Aggregate  (cost=80.70..80.71 rows=1 width=32) (actual time=13.059..13.060 rows=1 loops=1)
    Buffers: shared read=38
@@ -57,7 +57,7 @@ Time: 56.182 ms
 
 Time: 17.565 ms
 === Q1: Monthly POS Sales ===
-                                                             QUERY PLAN                                                             
+                                                             QUERY PLAN
 ------------------------------------------------------------------------------------------------------------------------------------
  Sort  (cost=803.62..805.37 rows=699 width=36) (actual time=10.770..10.772 rows=23 loops=1)
    Sort Key: ((date_trunc('month'::text, (business_date)::timestamp with time zone))::date)
@@ -77,7 +77,7 @@ Time: 17.565 ms
 
 Time: 13.404 ms
 === Q2: Merchandise Sales by Region and Format ===
-                                                             QUERY PLAN                                                             
+                                                             QUERY PLAN
 ------------------------------------------------------------------------------------------------------------------------------------
  Sort  (cost=655.38..655.56 rows=72 width=54) (actual time=6.717..6.720 rows=33 loops=1)
    Sort Key: (COALESCE(sum(merchandise_sales), '0'::numeric)) DESC
@@ -97,7 +97,7 @@ Time: 13.404 ms
 
 Time: 13.858 ms
 === Q3: On-Time Delivery by Region ===
-                                                              QUERY PLAN                                                              
+                                                              QUERY PLAN
 --------------------------------------------------------------------------------------------------------------------------------------
  Sort  (cost=306.06..306.07 rows=2 width=47) (actual time=2.738..2.739 rows=5 loops=1)
    Sort Key: ((sum(on_time_deliveries) / NULLIF(sum(evaluated_deliveries), '0'::numeric))) DESC
@@ -118,7 +118,7 @@ Time: 13.858 ms
 
 Time: 4.116 ms
 === Q4: Stockout Rate by Region ===
-                                                            QUERY PLAN                                                            
+                                                            QUERY PLAN
 ----------------------------------------------------------------------------------------------------------------------------------
  Sort  (cost=88.21..88.23 rows=6 width=48) (actual time=0.618..0.620 rows=17 loops=1)
    Sort Key: ((sum(stockout_observations) / NULLIF(sum(inventory_observations), '0'::numeric))) DESC
@@ -139,7 +139,7 @@ Time: 4.116 ms
 
 Time: 1.569 ms
 === Q5: Channel Drill-Across ===
-                                                                           QUERY PLAN                                                                           
+                                                                           QUERY PLAN
 ----------------------------------------------------------------------------------------------------------------------------------------------------------------
  GroupAggregate  (cost=2711.68..3390.02 rows=20872 width=68) (actual time=24.918..28.521 rows=23 loops=1)
    Group Key: ((date_trunc('month'::text, (COALESCE(p.business_date, o.business_date))::timestamp with time zone))::date)
@@ -166,7 +166,7 @@ Time: 1.569 ms
 
 Time: 33.292 ms
 === Q6: SCD Historical Analysis ===
-                                                                         QUERY PLAN                                                                          
+                                                                         QUERY PLAN
 -------------------------------------------------------------------------------------------------------------------------------------------------------------
  Sort  (cost=1483.76..1484.26 rows=200 width=96) (actual time=65.617..65.625 rows=4 loops=1)
    Sort Key: (COALESCE(filtered_sales.store_format, filtered_sales_1.current_store_format))

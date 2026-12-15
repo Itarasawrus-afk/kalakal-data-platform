@@ -1,7 +1,7 @@
 ﻿Timing is on.
 Pager usage is off.
 === Filtered POS Sales ===
-                                                                                               QUERY PLAN                                                                                               
+                                                                                               QUERY PLAN
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
  Aggregate  (cost=88.77..88.78 rows=1 width=32) (actual time=6.601..6.602 rows=1 loops=1)
    Buffers: shared hit=14 read=4
@@ -16,7 +16,7 @@ Pager usage is off.
 
 Time: 16.830 ms
 === Filtered Online Sales ===
-                                                                                               QUERY PLAN                                                                                               
+                                                                                               QUERY PLAN
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
  Aggregate  (cost=66.66..66.67 rows=1 width=32) (actual time=2.811..2.812 rows=1 loops=1)
    Buffers: shared hit=7 read=2
@@ -31,7 +31,7 @@ Time: 16.830 ms
 
 Time: 7.983 ms
 === Filtered Delivery Rate ===
-                                                                                                  QUERY PLAN                                                                                                  
+                                                                                                  QUERY PLAN
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
  Aggregate  (cost=88.20..88.22 rows=1 width=32) (actual time=4.933..4.935 rows=1 loops=1)
    Buffers: shared hit=31 read=2
@@ -50,7 +50,7 @@ Time: 7.983 ms
 
 Time: 10.920 ms
 === Filtered Stockout Rate ===
-                                                                                               QUERY PLAN                                                                                               
+                                                                                               QUERY PLAN
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
  Aggregate  (cost=15.21..15.23 rows=1 width=32) (actual time=2.073..2.074 rows=1 loops=1)
    Buffers: shared hit=2 read=2
@@ -65,7 +65,7 @@ Time: 10.920 ms
 
 Time: 5.374 ms
 === Filtered Channel Drill-Across ===
-                                                                                                                                                      QUERY PLAN                                                                                                                                                      
+                                                                                                                                                      QUERY PLAN
 ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
  GroupAggregate  (cost=1057.68..1057.71 rows=1 width=68) (actual time=27.421..27.426 rows=1 loops=1)
    Group Key: ((date_trunc('month'::text, (COALESCE(p.business_date, o.business_date))::timestamp with time zone))::date)
@@ -94,7 +94,7 @@ Time: 5.374 ms
 
 Time: 32.060 ms
 === Filtered SCD Historical Analysis ===
-                                                                                                QUERY PLAN                                                                                                
+                                                                                                QUERY PLAN
 ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
  Sort  (cost=100.02..100.10 rows=34 width=96) (actual time=6.644..6.648 rows=1 loops=1)
    Sort Key: (COALESCE(filtered_sales.store_format, filtered_sales_1.current_store_format))
