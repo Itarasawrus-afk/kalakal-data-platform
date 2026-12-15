@@ -1,0 +1,129 @@
+﻿Timing is on.
+Pager usage is off.
+=== Filtered POS Sales ===
+                                                                                               QUERY PLAN                                                                                               
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Aggregate  (cost=88.77..88.78 rows=1 width=32) (actual time=6.601..6.602 rows=1 loops=1)
+   Buffers: shared hit=14 read=4
+   ->  Index Scan using idx_serving_pos_grain on agg_pos_sales_daily  (cost=0.29..88.70 rows=29 width=8) (actual time=0.022..6.569 rows=31 loops=1)
+         Index Cond: ((business_date >= '2025-01-01'::date) AND (business_date <= '2025-01-31'::date) AND ((region)::text = 'National Capital Region'::text) AND ((store_format)::text = 'MART'::text))
+         Buffers: shared hit=14 read=4
+ Planning:
+   Buffers: shared hit=95 read=3
+ Planning Time: 4.385 ms
+ Execution Time: 6.751 ms
+(9 rows)
+
+Time: 16.830 ms
+=== Filtered Online Sales ===
+                                                                                               QUERY PLAN                                                                                               
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Aggregate  (cost=66.66..66.67 rows=1 width=32) (actual time=2.811..2.812 rows=1 loops=1)
+   Buffers: shared hit=7 read=2
+   ->  Index Scan using idx_serving_online_grain on agg_online_sales_daily  (cost=0.29..66.58 rows=28 width=7) (actual time=0.031..2.785 rows=31 loops=1)
+         Index Cond: ((business_date >= '2025-01-01'::date) AND (business_date <= '2025-01-31'::date) AND ((region)::text = 'National Capital Region'::text) AND ((store_format)::text = 'MART'::text))
+         Buffers: shared hit=7 read=2
+ Planning:
+   Buffers: shared hit=37 read=3
+ Planning Time: 4.037 ms
+ Execution Time: 2.844 ms
+(9 rows)
+
+Time: 7.983 ms
+=== Filtered Delivery Rate ===
+                                                                                                  QUERY PLAN                                                                                                  
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Aggregate  (cost=88.20..88.22 rows=1 width=32) (actual time=4.933..4.935 rows=1 loops=1)
+   Buffers: shared hit=31 read=2
+   ->  Bitmap Heap Scan on agg_fulfillment_daily  (cost=18.65..88.06 rows=28 width=16) (actual time=4.768..4.911 rows=31 loops=1)
+         Recheck Cond: ((business_date >= '2025-01-01'::date) AND (business_date <= '2025-01-31'::date) AND ((region)::text = 'National Capital Region'::text) AND ((store_format)::text = 'MART'::text))
+         Heap Blocks: exact=29
+         Buffers: shared hit=31 read=2
+         ->  Bitmap Index Scan on idx_serving_fulfillment_grain  (cost=0.00..18.64 rows=28 width=0) (actual time=4.655..4.655 rows=31 loops=1)
+               Index Cond: ((business_date >= '2025-01-01'::date) AND (business_date <= '2025-01-31'::date) AND ((region)::text = 'National Capital Region'::text) AND ((store_format)::text = 'MART'::text))
+               Buffers: shared hit=2 read=2
+ Planning:
+   Buffers: shared hit=46 read=4
+ Planning Time: 4.271 ms
+ Execution Time: 5.107 ms
+(13 rows)
+
+Time: 10.920 ms
+=== Filtered Stockout Rate ===
+                                                                                               QUERY PLAN                                                                                               
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Aggregate  (cost=15.21..15.23 rows=1 width=32) (actual time=2.073..2.074 rows=1 loops=1)
+   Buffers: shared hit=2 read=2
+   ->  Index Scan using idx_serving_inventory_grain on agg_inventory_weekly  (cost=0.28..15.19 rows=4 width=16) (actual time=1.993..2.047 rows=4 loops=1)
+         Index Cond: ((business_date >= '2025-01-01'::date) AND (business_date <= '2025-01-31'::date) AND ((region)::text = 'National Capital Region'::text) AND ((store_format)::text = 'MART'::text))
+         Buffers: shared hit=2 read=2
+ Planning:
+   Buffers: shared hit=39 read=1
+ Planning Time: 1.611 ms
+ Execution Time: 2.112 ms
+(9 rows)
+
+Time: 5.374 ms
+=== Filtered Channel Drill-Across ===
+                                                                                                                                                      QUERY PLAN                                                                                                                                                      
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ GroupAggregate  (cost=1057.68..1057.71 rows=1 width=68) (actual time=27.421..27.426 rows=1 loops=1)
+   Group Key: ((date_trunc('month'::text, (COALESCE(p.business_date, o.business_date))::timestamp with time zone))::date)
+   Buffers: shared hit=409
+   ->  Sort  (cost=1057.68..1057.68 rows=1 width=19) (actual time=27.380..27.387 rows=31 loops=1)
+         Sort Key: ((date_trunc('month'::text, (COALESCE(p.business_date, o.business_date))::timestamp with time zone))::date)
+         Sort Method: quicksort  Memory: 26kB
+         Buffers: shared hit=409
+         ->  Hash Full Join  (cost=397.55..1057.67 rows=1 width=19) (actual time=14.529..26.994 rows=31 loops=1)
+               Hash Cond: ((p.business_date = o.business_date) AND ((p.region)::text = (o.region)::text) AND ((p.store_format)::text = (o.store_format)::text))
+               Filter: ((COALESCE(p.business_date, o.business_date) >= '2025-01-01'::date) AND (COALESCE(p.business_date, o.business_date) <= '2025-01-31'::date) AND ((COALESCE(p.region, o.region))::text = 'National Capital Region'::text) AND ((COALESCE(p.store_format, o.store_format))::text = 'MART'::text))
+               Rows Removed by Filter: 20842
+               Buffers: shared hit=406
+               ->  Seq Scan on agg_pos_sales_daily p  (cost=0.00..495.72 rows=20872 width=34) (actual time=0.010..3.021 rows=20872 loops=1)
+                     Buffers: shared hit=287
+               ->  Hash  (cost=220.29..220.29 rows=10129 width=31) (actual time=13.935..13.937 rows=10129 loops=1)
+                     Buckets: 16384  Batches: 1  Memory Usage: 768kB
+                     Buffers: shared hit=119
+                     ->  Seq Scan on agg_online_sales_daily o  (cost=0.00..220.29 rows=10129 width=31) (actual time=0.008..2.704 rows=10129 loops=1)
+                           Buffers: shared hit=119
+ Planning:
+   Buffers: shared hit=100
+ Planning Time: 1.233 ms
+ Execution Time: 27.825 ms
+(23 rows)
+
+Time: 32.060 ms
+=== Filtered SCD Historical Analysis ===
+                                                                                                QUERY PLAN                                                                                                
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Sort  (cost=100.02..100.10 rows=34 width=96) (actual time=6.644..6.648 rows=1 loops=1)
+   Sort Key: (COALESCE(filtered_sales.store_format, filtered_sales_1.current_store_format))
+   Sort Method: quicksort  Memory: 25kB
+   Buffers: shared hit=13 read=5
+   CTE filtered_sales
+     ->  Index Scan using idx_serving_scd_grain on agg_store_format_history  (cost=0.29..96.08 rows=34 width=20) (actual time=0.026..6.473 rows=31 loops=1)
+           Index Cond: ((business_date >= '2025-01-01'::date) AND (business_date <= '2025-01-31'::date) AND ((region)::text = 'National Capital Region'::text) AND ((store_format)::text = 'MART'::text))
+           Buffers: shared hit=10 read=5
+   ->  Hash Full Join  (cost=2.55..3.08 rows=34 width=96) (actual time=6.616..6.622 rows=1 loops=1)
+         Hash Cond: ((filtered_sales.store_format)::text = (filtered_sales_1.current_store_format)::text)
+         Buffers: shared hit=10 read=5
+         ->  HashAggregate  (cost=0.85..1.27 rows=34 width=114) (actual time=0.024..0.025 rows=1 loops=1)
+               Group Key: filtered_sales.store_format
+               Batches: 1  Memory Usage: 24kB
+               ->  CTE Scan on filtered_sales  (cost=0.00..0.68 rows=34 width=114) (actual time=0.001..0.005 rows=31 loops=1)
+         ->  Hash  (cost=1.27..1.27 rows=34 width=64) (actual time=6.583..6.584 rows=1 loops=1)
+               Buckets: 1024  Batches: 1  Memory Usage: 9kB
+               Buffers: shared hit=10 read=5
+               ->  HashAggregate  (cost=0.85..1.27 rows=34 width=64) (actual time=6.575..6.577 rows=1 loops=1)
+                     Group Key: filtered_sales_1.current_store_format
+                     Batches: 1  Memory Usage: 24kB
+                     Buffers: shared hit=10 read=5
+                     ->  CTE Scan on filtered_sales filtered_sales_1  (cost=0.00..0.68 rows=34 width=64) (actual time=0.029..6.510 rows=31 loops=1)
+                           Buffers: shared hit=10 read=5
+ Planning:
+   Buffers: shared hit=47 read=4
+ Planning Time: 4.860 ms
+ Execution Time: 6.710 ms
+(28 rows)
+
+Time: 14.156 ms

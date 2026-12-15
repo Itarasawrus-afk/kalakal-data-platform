@@ -1,0 +1,200 @@
+﻿Timing is on.
+Pager usage is off.
+=== KPI 1: Net POS Sales ===
+                                                          QUERY PLAN                                                           
+-------------------------------------------------------------------------------------------------------------------------------
+ Aggregate  (cost=547.90..547.91 rows=1 width=32) (actual time=118.113..118.114 rows=1 loops=1)
+   Buffers: shared read=287
+   ->  Seq Scan on agg_pos_sales_daily  (cost=0.00..495.72 rows=20872 width=8) (actual time=2.009..114.262 rows=20872 loops=1)
+         Buffers: shared read=287
+ Planning:
+   Buffers: shared hit=59 read=3
+ Planning Time: 7.782 ms
+ Execution Time: 118.900 ms
+(8 rows)
+
+Time: 141.742 ms
+=== KPI 2: Completed Online Sales ===
+                                                           QUERY PLAN                                                            
+---------------------------------------------------------------------------------------------------------------------------------
+ Aggregate  (cost=245.62..245.62 rows=1 width=32) (actual time=39.527..39.528 rows=1 loops=1)
+   Buffers: shared read=119
+   ->  Seq Scan on agg_online_sales_daily  (cost=0.00..220.29 rows=10129 width=7) (actual time=1.419..38.292 rows=10129 loops=1)
+         Buffers: shared read=119
+ Planning:
+   Buffers: shared hit=26 read=2
+ Planning Time: 4.320 ms
+ Execution Time: 39.569 ms
+(8 rows)
+
+Time: 47.075 ms
+=== KPI 3: On-Time Delivery Rate ===
+                                                           QUERY PLAN                                                            
+---------------------------------------------------------------------------------------------------------------------------------
+ Aggregate  (cost=280.54..280.55 rows=1 width=32) (actual time=43.028..43.029 rows=1 loops=1)
+   Buffers: shared read=128
+   ->  Seq Scan on agg_fulfillment_daily  (cost=0.00..229.69 rows=10169 width=16) (actual time=1.653..41.656 rows=10169 loops=1)
+         Buffers: shared read=128
+ Planning:
+   Buffers: shared hit=35 read=3
+ Planning Time: 3.328 ms
+ Execution Time: 43.689 ms
+(8 rows)
+
+Time: 56.182 ms
+=== KPI 4: Stockout Rate ===
+                                                         QUERY PLAN                                                          
+-----------------------------------------------------------------------------------------------------------------------------
+ Aggregate  (cost=80.70..80.71 rows=1 width=32) (actual time=13.059..13.060 rows=1 loops=1)
+   Buffers: shared read=38
+   ->  Seq Scan on agg_inventory_weekly  (cost=0.00..66.46 rows=2846 width=16) (actual time=2.548..12.760 rows=2846 loops=1)
+         Buffers: shared read=38
+ Planning:
+   Buffers: shared hit=29 read=2
+ Planning Time: 3.179 ms
+ Execution Time: 13.092 ms
+(8 rows)
+
+Time: 17.565 ms
+=== Q1: Monthly POS Sales ===
+                                                             QUERY PLAN                                                             
+------------------------------------------------------------------------------------------------------------------------------------
+ Sort  (cost=803.62..805.37 rows=699 width=36) (actual time=10.770..10.772 rows=23 loops=1)
+   Sort Key: ((date_trunc('month'::text, (business_date)::timestamp with time zone))::date)
+   Sort Method: quicksort  Memory: 25kB
+   Buffers: shared hit=290
+   ->  HashAggregate  (cost=756.62..770.60 rows=699 width=36) (actual time=10.217..10.224 rows=23 loops=1)
+         Group Key: (date_trunc('month'::text, (business_date)::timestamp with time zone))::date
+         Batches: 1  Memory Usage: 57kB
+         Buffers: shared hit=287
+         ->  Seq Scan on agg_pos_sales_daily  (cost=0.00..652.26 rows=20872 width=12) (actual time=0.935..6.692 rows=20872 loops=1)
+               Buffers: shared hit=287
+ Planning:
+   Buffers: shared hit=15
+ Planning Time: 0.132 ms
+ Execution Time: 11.211 ms
+(14 rows)
+
+Time: 13.404 ms
+=== Q2: Merchandise Sales by Region and Format ===
+                                                             QUERY PLAN                                                             
+------------------------------------------------------------------------------------------------------------------------------------
+ Sort  (cost=655.38..655.56 rows=72 width=54) (actual time=6.717..6.720 rows=33 loops=1)
+   Sort Key: (COALESCE(sum(merchandise_sales), '0'::numeric)) DESC
+   Sort Method: quicksort  Memory: 26kB
+   Buffers: shared hit=290
+   ->  HashAggregate  (cost=652.26..653.16 rows=72 width=54) (actual time=6.677..6.685 rows=33 loops=1)
+         Group Key: region, store_format
+         Batches: 1  Memory Usage: 32kB
+         Buffers: shared hit=287
+         ->  Seq Scan on agg_pos_sales_daily  (cost=0.00..495.72 rows=20872 width=30) (actual time=0.008..1.217 rows=20872 loops=1)
+               Buffers: shared hit=287
+ Planning:
+   Buffers: shared hit=54 read=3
+ Planning Time: 6.047 ms
+ Execution Time: 6.990 ms
+(14 rows)
+
+Time: 13.858 ms
+=== Q3: On-Time Delivery by Region ===
+                                                              QUERY PLAN                                                              
+--------------------------------------------------------------------------------------------------------------------------------------
+ Sort  (cost=306.06..306.07 rows=2 width=47) (actual time=2.738..2.739 rows=5 loops=1)
+   Sort Key: ((sum(on_time_deliveries) / NULLIF(sum(evaluated_deliveries), '0'::numeric))) DESC
+   Sort Method: quicksort  Memory: 25kB
+   Buffers: shared hit=128
+   ->  HashAggregate  (cost=305.96..306.05 rows=2 width=47) (actual time=2.718..2.724 rows=5 loops=1)
+         Group Key: region
+         Filter: (sum(evaluated_deliveries) > '0'::numeric)
+         Batches: 1  Memory Usage: 24kB
+         Buffers: shared hit=128
+         ->  Seq Scan on agg_fulfillment_daily  (cost=0.00..229.69 rows=10169 width=31) (actual time=0.023..0.675 rows=10169 loops=1)
+               Buffers: shared hit=128
+ Planning:
+   Buffers: shared hit=2 read=1
+ Planning Time: 0.579 ms
+ Execution Time: 2.794 ms
+(15 rows)
+
+Time: 4.116 ms
+=== Q4: Stockout Rate by Region ===
+                                                            QUERY PLAN                                                            
+----------------------------------------------------------------------------------------------------------------------------------
+ Sort  (cost=88.21..88.23 rows=6 width=48) (actual time=0.618..0.620 rows=17 loops=1)
+   Sort Key: ((sum(stockout_observations) / NULLIF(sum(inventory_observations), '0'::numeric))) DESC
+   Sort Method: quicksort  Memory: 25kB
+   Buffers: shared hit=38
+   ->  HashAggregate  (cost=87.81..88.13 rows=6 width=48) (actual time=0.602..0.609 rows=17 loops=1)
+         Group Key: region
+         Filter: (sum(inventory_observations) > '0'::numeric)
+         Batches: 1  Memory Usage: 24kB
+         Buffers: shared hit=38
+         ->  Seq Scan on agg_inventory_weekly  (cost=0.00..66.46 rows=2846 width=32) (actual time=0.008..0.153 rows=2846 loops=1)
+               Buffers: shared hit=38
+ Planning:
+   Buffers: shared hit=2 read=1
+ Planning Time: 0.601 ms
+ Execution Time: 0.656 ms
+(15 rows)
+
+Time: 1.569 ms
+=== Q5: Channel Drill-Across ===
+                                                                           QUERY PLAN                                                                           
+----------------------------------------------------------------------------------------------------------------------------------------------------------------
+ GroupAggregate  (cost=2711.68..3390.02 rows=20872 width=68) (actual time=24.918..28.521 rows=23 loops=1)
+   Group Key: ((date_trunc('month'::text, (COALESCE(p.business_date, o.business_date))::timestamp with time zone))::date)
+   Buffers: shared hit=406
+   ->  Sort  (cost=2711.68..2763.86 rows=20872 width=19) (actual time=24.706..25.389 rows=20873 loops=1)
+         Sort Key: ((date_trunc('month'::text, (COALESCE(p.business_date, o.business_date))::timestamp with time zone))::date)
+         Sort Method: quicksort  Memory: 1660kB
+         Buffers: shared hit=406
+         ->  Hash Full Join  (cost=397.55..1214.19 rows=20872 width=19) (actual time=4.236..19.204 rows=20873 loops=1)
+               Hash Cond: ((p.business_date = o.business_date) AND ((p.region)::text = (o.region)::text) AND ((p.store_format)::text = (o.store_format)::text))
+               Buffers: shared hit=406
+               ->  Seq Scan on agg_pos_sales_daily p  (cost=0.00..495.72 rows=20872 width=34) (actual time=0.008..1.528 rows=20872 loops=1)
+                     Buffers: shared hit=287
+               ->  Hash  (cost=220.29..220.29 rows=10129 width=31) (actual time=4.148..4.155 rows=10129 loops=1)
+                     Buckets: 16384  Batches: 1  Memory Usage: 768kB
+                     Buffers: shared hit=119
+                     ->  Seq Scan on agg_online_sales_daily o  (cost=0.00..220.29 rows=10129 width=31) (actual time=0.009..1.037 rows=10129 loops=1)
+                           Buffers: shared hit=119
+ Planning:
+   Buffers: shared hit=80 read=1
+ Planning Time: 1.024 ms
+ Execution Time: 28.896 ms
+(21 rows)
+
+Time: 33.292 ms
+=== Q6: SCD Historical Analysis ===
+                                                                         QUERY PLAN                                                                          
+-------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Sort  (cost=1483.76..1484.26 rows=200 width=96) (actual time=65.617..65.625 rows=4 loops=1)
+   Sort Key: (COALESCE(filtered_sales.store_format, filtered_sales_1.current_store_format))
+   Sort Method: quicksort  Memory: 25kB
+   Buffers: shared hit=3 read=192
+   CTE filtered_sales
+     ->  Seq Scan on agg_store_format_history  (cost=0.00..404.68 rows=21268 width=20) (actual time=0.716..48.916 rows=21268 loops=1)
+           Buffers: shared read=192
+   ->  Hash Full Join  (cost=1068.40..1071.44 rows=200 width=96) (actual time=65.270..65.282 rows=4 loops=1)
+         Hash Cond: ((filtered_sales.store_format)::text = (filtered_sales_1.current_store_format)::text)
+         Buffers: shared read=192
+         ->  HashAggregate  (cost=531.70..534.20 rows=200 width=114) (actual time=6.349..6.353 rows=4 loops=1)
+               Group Key: filtered_sales.store_format
+               Batches: 1  Memory Usage: 40kB
+               ->  CTE Scan on filtered_sales  (cost=0.00..425.36 rows=21268 width=114) (actual time=0.001..1.392 rows=21268 loops=1)
+         ->  Hash  (cost=534.20..534.20 rows=200 width=64) (actual time=58.912..58.914 rows=4 loops=1)
+               Buckets: 1024  Batches: 1  Memory Usage: 9kB
+               Buffers: shared read=192
+               ->  HashAggregate  (cost=531.70..534.20 rows=200 width=64) (actual time=58.903..58.906 rows=4 loops=1)
+                     Group Key: filtered_sales_1.current_store_format
+                     Batches: 1  Memory Usage: 40kB
+                     Buffers: shared read=192
+                     ->  CTE Scan on filtered_sales filtered_sales_1  (cost=0.00..425.36 rows=21268 width=64) (actual time=0.720..54.594 rows=21268 loops=1)
+                           Buffers: shared read=192
+ Planning:
+   Buffers: shared hit=35 read=2
+ Planning Time: 1.715 ms
+ Execution Time: 65.955 ms
+(27 rows)
+
+Time: 74.684 ms
