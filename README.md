@@ -41,9 +41,9 @@ Do not run `docker compose down -v` unless you intend to delete the local Airflo
 
 ## Running a pipeline/backfill
 
-The DAG is manually triggered and requires a `business_date` in ISO format (`YYYY-MM-DD`). It checks the corresponding daily POS landing file, runs the existing reference and daily ingestion functions, loads dimensions and facts, executes blocking quality checks, and only then calls `CALL serving.refresh_all();`.
+The DAG is scheduled daily at 02:00 Asia/Manila. Scheduled runs use the local data interval start date; manual historical runs should supply `business_date` in ISO format (`YYYY-MM-DD`). Unpause the DAG only when the intended landing data is available. It checks the corresponding daily POS landing file, runs the existing reference and daily ingestion functions, loads dimensions and facts, executes blocking quality checks, and only then calls `CALL serving.refresh_all();`.
 
-The fact SQL uses `INSERT ... ON CONFLICT DO UPDATE` at the declared fact grains, supporting safe re-runs and historical corrections. A backfill is initiated by triggering the DAG again with the target business date after the relevant source files have been placed in the landing directory. The ingestion functions treat feeds with different delivery cadences as optional.
+The fact SQL uses `INSERT ... ON CONFLICT DO UPDATE` at the declared fact grains, supporting repeatable upserts. Corrections that remove source rows require explicit downstream deletion or rebuilding; this is not yet verified. A backfill is initiated by triggering the DAG again with the target business date after the relevant source files have been placed in the landing directory. The ingestion functions treat feeds with different delivery cadences as optional. Full manifest validation, Release 2 correction recovery, and dashboard restoration still require integration and runtime verification.
 
 ## Validation and troubleshooting
 
