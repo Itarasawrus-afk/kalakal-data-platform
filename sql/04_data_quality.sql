@@ -1,3 +1,4 @@
+
 CREATE SCHEMA IF NOT EXISTS audit;
 
 CREATE TABLE IF NOT EXISTS audit.quality_check_results (

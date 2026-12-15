@@ -1,7 +1,10 @@
 import hashlib
+import csv
 import io
 import json
 import os
+import math
+import re
 from datetime import date, datetime, timezone
 from pathlib import Path
 from zoneinfo import ZoneInfo
@@ -64,6 +67,30 @@ def norm_payment(val) -> str:
             return v
     return str(val).strip().title()
 
+def parse_money(val, default=None) -> float:
+    if val is None or str(val).strip() == "":
+        if default is not None:
+            return float(default)
+
+        raise ValueError("Missing monetary value")
+
+    s = str(val).strip()
+
+    if s.startswith("₱"):
+        s = s[1:].strip()
+
+    if not re.fullmatch(
+        r"[+-]?(?:\d+|\d{1,3}(?:,\d{3})+)(?:\.\d+)?",
+        s
+    ):
+        raise ValueError(f"Invalid monetary value: {val}")
+
+    amount = float(s.replace(",", ""))
+
+    if not math.isfinite(amount):
+        raise ValueError(f"Non-finite monetary value: {val}")
+
+    return amount
 
 def norm_sku(val) -> str | None:
     if val is None:
@@ -79,27 +106,45 @@ def norm_sku(val) -> str | None:
 def parse_ts_mnl(val, default_utc: bool = False) -> datetime | None:
     if val is None:
         return None
+
     if isinstance(val, datetime):
         dt = val
     else:
         s = str(val).strip()
+
         if not s:
             return None
+
         if s.endswith("Z"):
             s = s[:-1] + "+00:00"
+
         try:
             dt = datetime.fromisoformat(s)
         except ValueError:
-            for fmt in ("%Y-%m-%d %H:%M:%S", "%Y-%m-%d %H:%M:%S.%f", "%Y-%m-%d"):
+            dt = None
+
+            for fmt in (
+                "%Y-%m-%d %H:%M:%S",
+                "%Y-%m-%d %H:%M:%S.%f",
+                "%Y-%m-%d",
+                "%m/%d/%Y %I:%M:%S %p",
+                "%m/%d/%Y %I:%M:%S.%f %p",
+                "%m/%d/%Y %H:%M:%S",
+            ):
                 try:
                     dt = datetime.strptime(s, fmt)
                     break
                 except ValueError:
-                    dt = None
+                    continue
+
             if dt is None:
                 return None
+
     if dt.tzinfo is None:
-        dt = dt.replace(tzinfo=timezone.utc if default_utc else MNL)
+        dt = dt.replace(
+            tzinfo=timezone.utc if default_utc else MNL
+        )
+
     return dt.astimezone(MNL)
 
 
@@ -136,29 +181,114 @@ def copy_rows(cur, table: str, cols: list[str], rows: list[tuple]):
     col_list = ", ".join(cols)
     cur.copy_expert(f"COPY {table} ({col_list}) FROM STDIN WITH (FORMAT text, NULL '\\N')", buf)
 
+def get_parser_version(rel_path: str) -> int:
+    path = rel_path.replace("\\", "/")
 
-def check_and_prepare_file(cur, rel_path: str, checksum: str, target_tables: list[str]) -> bool:
-    """Returns True if file should be loaded; deletes prior load if checksum changed."""
-    cur.execute("SELECT sha256 FROM raw.file_manifest WHERE file_path = %s", (rel_path,))
+    if path.startswith((
+        "pos/",
+        "ecom/orders/",
+        "inventory/",
+        "master/products/",
+    )):
+        return 2
+
+    return 1
+
+def check_and_prepare_file(
+    cur,
+    rel_path: str,
+    checksum: str,
+    target_tables: list[str],
+) -> bool:
+    """Load new, corrected, or outdated-parser files."""
+
+    parser_version = get_parser_version(rel_path)
+
+    cur.execute(
+        """
+        SELECT sha256, parser_version
+        FROM raw.file_manifest
+        WHERE file_path = %s
+        """,
+        (rel_path,),
+    )
+
     row = cur.fetchone()
+
     if row:
-        if row[0] == checksum:
-            return False  # Already loaded identical file
-        # Re-delivery with updated content: purge prior rows across raw, quarantine, and staging
-        for tbl in target_tables:
-            cur.execute(f"DELETE FROM {tbl} WHERE source_file = %s", (rel_path,))
-        cur.execute("DELETE FROM raw.quarantine WHERE source_file = %s", (rel_path,))
+        old_checksum, old_version = row
+
+        if (
+            old_checksum == checksum
+            and old_version == parser_version
+        ):
+            return False
+
+        reason = (
+            "checksum_changed"
+            if old_checksum != checksum
+            else "parser_version_changed"
+        )
+
+        print(
+            f"Reprocessing {rel_path}: "
+            f"{reason} "
+            f"(v{old_version} -> v{parser_version})"
+        )
+
+        # Delete child records before parent records.
+        for tbl in reversed(target_tables):
+            cur.execute(
+                f"DELETE FROM {tbl} WHERE source_file = %s",
+                (rel_path,),
+            )
+
+        cur.execute(
+            """
+            DELETE FROM raw.quarantine
+            WHERE source_file = %s
+            """,
+            (rel_path,),
+        )
+
     return True
 
 
-def record_manifest(cur, rel_path: str, checksum: str, bdate: date | None, rows_in: int, rows_loaded: int, rows_quarantined: int):
-    assert rows_in == rows_loaded + rows_quarantined, (
-        f"Reconciliation failed for {rel_path}: {rows_in} != {rows_loaded} + {rows_quarantined}"
-    )
+def record_manifest(
+    cur,
+    rel_path: str,
+    checksum: str,
+    bdate: date | None,
+    rows_in: int,
+    rows_loaded: int,
+    rows_quarantined: int,
+):
+    if rows_in != rows_loaded + rows_quarantined:
+        raise ValueError(
+            f"Reconciliation failed for {rel_path}: "
+            f"{rows_in} != "
+            f"{rows_loaded} + {rows_quarantined}"
+        )
+
+    parser_version = get_parser_version(rel_path)
+
     cur.execute(
         """
-        INSERT INTO raw.file_manifest (file_path, sha256, business_date, rows_in, rows_loaded, rows_quarantined, status, loaded_at)
-        VALUES (%s, %s, %s, %s, %s, %s, 'SUCCESS', NOW())
+        INSERT INTO raw.file_manifest (
+            file_path,
+            sha256,
+            business_date,
+            rows_in,
+            rows_loaded,
+            rows_quarantined,
+            status,
+            loaded_at,
+            parser_version
+        )
+        VALUES (
+            %s, %s, %s, %s, %s, %s,
+            'SUCCESS', NOW(), %s
+        )
         ON CONFLICT (file_path) DO UPDATE SET
             sha256 = EXCLUDED.sha256,
             business_date = EXCLUDED.business_date,
@@ -166,9 +296,18 @@ def record_manifest(cur, rel_path: str, checksum: str, bdate: date | None, rows_
             rows_loaded = EXCLUDED.rows_loaded,
             rows_quarantined = EXCLUDED.rows_quarantined,
             status = 'SUCCESS',
-            loaded_at = NOW();
+            loaded_at = NOW(),
+            parser_version = EXCLUDED.parser_version;
         """,
-        (rel_path, checksum, bdate, rows_in, rows_loaded, rows_quarantined),
+        (
+            rel_path,
+            checksum,
+            bdate,
+            rows_in,
+            rows_loaded,
+            rows_quarantined,
+            parser_version,
+        ),
     )
 
 
@@ -181,14 +320,55 @@ def process_pos_file(cur, fpath: Path, bdate: date) -> dict:
     if not check_and_prepare_file(cur, rel_path, checksum, ["raw.pos_sales", "staging.pos_sales"]):
         return {"file": rel_path, "status": "skipped", "rows_in": 0, "rows_loaded": 0, "rows_quarantined": 0}
 
-    df = pl.read_csv(fpath, infer_schema_length=0, null_values=["", "null", "NULL", "None"])
-    rows_in = len(df)
-    is_new_vendor = "payment_method" in df.columns
-
     raw_rows, stg_map, q_rows = [], {}, []
     now_ts = datetime.now(MNL)
 
-    for r in df.iter_rows(named=True):
+    valid_records = []
+    rows_in = 0
+    null_values = {"", "null", "NULL", "None"}
+
+    with fpath.open(
+        mode="r",
+        encoding="utf-8-sig",
+        newline=""
+    ) as csv_file:
+
+        reader = csv.reader(csv_file)
+        header = next(reader)
+        expected_fields = len(header)
+
+        is_new_vendor = "payment_method" in header
+
+        for row in reader:
+            rows_in += 1
+
+            # Quarantine structurally malformed CSV records.
+            if len(row) != expected_fields:
+                q_rows.append((
+                    rel_path,
+                    bdate,
+                    "pos_sales",
+                    json.dumps({
+                        "line_number": reader.line_num,
+                        "expected_fields": expected_fields,
+                        "actual_fields": len(row),
+                        "header": header,
+                        "raw_fields": row
+                    }, ensure_ascii=False),
+                    "malformed_csv_field_count",
+                    now_ts
+                ))
+                continue
+
+            # Preserve the existing null-value handling.
+            record = {
+                column: None if value in null_values else value
+                for column, value in zip(header, row)
+            }
+
+            valid_records.append(record)
+
+    for r in valid_records:
         pay_raw = r.get("payment_method") if is_new_vendor else r.get("pay_type")
         pts_raw = r.get("points_redeemed") if is_new_vendor else "0"
 
@@ -210,9 +390,9 @@ def process_pos_file(cur, fpath: Path, bdate: date) -> dict:
         try:
             line_no = int(str(r.get("line_no")).strip())
             qty = int(float(str(r.get("qty")).strip()))
-            unit_price = float(str(r.get("unit_price")).strip())
-            line_discount = float(str(r.get("line_discount") or 0).strip())
-            points_redeemed = float(str(pts_raw or 0).strip())
+            unit_price = parse_money(r.get("unit_price"))
+            line_discount = parse_money(r.get("line_discount"), default=0)
+            points_redeemed = parse_money(pts_raw, default=0)
         except (TypeError, ValueError):
             q_rows.append((rel_path, bdate, "pos_sales", json.dumps(r), "unparseable_numeric", now_ts))
             continue
@@ -320,8 +500,8 @@ def process_orders_file(cur, fpath: Path, bdate: date) -> dict:
 
         try:
             order_version = int(obj.get("order_version", 1))
-            pay_amount = float(pay.get("amount") or 0)
-            deliv_fee = float(obj.get("delivery_fee") or 0)
+            pay_amount = parse_money(pay.get("amount"), default=0)
+            deliv_fee = parse_money(obj.get("delivery_fee"), default=0)
         except (TypeError, ValueError):
             q_rows.append((rel_path, bdate, "online_orders", json.dumps(obj), "unparseable_numeric", now_ts))
             continue
@@ -333,6 +513,51 @@ def process_orders_file(cur, fpath: Path, bdate: date) -> dict:
         key = (order_id, order_version)
         if key in order_map:
             q_rows.append((rel_path, bdate, "online_orders", json.dumps(obj), "duplicate_order_version", now_ts))
+            continue
+
+        validated_items = {}
+        invalid_reason = None
+
+        for idx, it in enumerate(items, start=1):
+            sku = norm_sku(it.get("sku"))
+
+            if not sku or len(sku) != 7:
+                invalid_reason = "invalid_item_sku"
+                break
+
+            try:
+                qty = int(float(it.get("qty") or 0))
+                uprice = parse_money(
+                    it.get("unit_price"), default=0
+                )
+                disc = parse_money(
+                    it.get("discount"), default=0
+                )
+            except (TypeError, ValueError, OverflowError):
+                invalid_reason = "unparseable_item_numeric"
+                break
+
+            validated_items[(order_id, order_version, idx)] = (
+                order_id,
+                order_version,
+                idx,
+                created_at.date(),
+                sku,
+                qty,
+                uprice,
+                disc,
+                rel_path,
+            )
+
+        if invalid_reason is not None:
+            q_rows.append((
+                rel_path,
+                bdate,
+                "online_orders",
+                json.dumps(obj),
+                invalid_reason,
+                now_ts,
+            ))
             continue
 
         zip_raw = str(addr.get("zip") or "").strip()
@@ -353,17 +578,7 @@ def process_orders_file(cur, fpath: Path, bdate: date) -> dict:
             rel_path,
         )
 
-        for idx, it in enumerate(items, start=1):
-            sku = norm_sku(it.get("sku"))
-            if not sku or len(sku) != 7:
-                q_rows.append((rel_path, bdate, "online_order_items", json.dumps(it), "invalid_item_sku", now_ts))
-                continue
-            qty = int(float(it.get("qty") or 0))
-            uprice = float(it.get("unit_price") or 0)
-            disc = float(it.get("discount") or 0)
-            items_map[(order_id, order_version, idx)] = (
-                order_id, order_version, idx, created_at.date(), sku, qty, uprice, disc, rel_path
-            )
+        items_map.update(validated_items)
 
     copy_rows(cur, "raw.online_orders", [
         "order_id", "order_version", "status", "created_at", "updated_at", "channel",
@@ -589,7 +804,7 @@ def process_inventory_file(cur, fpath: Path, bdate: date) -> dict:
             sdate, scode, sku,
             int(r.get("on_hand_qty") or 0),
             int(r.get("on_order_qty") or 0),
-            float(r.get("unit_cost") or 0),
+            parse_money(r.get("unit_cost"), default=0),
             rel_path,
         )
 
@@ -651,8 +866,8 @@ def process_products_file(cur, fpath: Path, bdate: date) -> dict:
             (r.get("department") or "").strip() or None,
             (r.get("category") or "").strip() or None,
             (r.get("pack_size") or "").strip() or None,
-            float(r.get("srp") or 0),
-            float(r.get("unit_cost") or 0),
+            parse_money(r.get("srp"), default=0),
+            parse_money(r.get("unit_cost"), default=0),
             bool(r.get("is_private_label")),
             bool(r.get("is_merchandise")),
             parse_date(r.get("launch_date")),
@@ -764,13 +979,18 @@ def process_stores_file(cur, fpath: Path, bdate: date) -> dict:
 # ---------------------------------------------------------------------------
 # 6. STATIC RIDERS & REFERENCE FILES
 # ---------------------------------------------------------------------------
-def ingest_and_stage_reference() -> list[dict]:
+def ingest_and_stage_reference(
+    allowed_paths: set[str] | None = None
+) -> list[dict]:
     results = []
     now_ts = datetime.now(MNL)
     with get_conn() as conn, conn.cursor() as cur:
         # Riders
         rpath = LANDING_DIR / "master/riders.xlsx"
-        if rpath.exists():
+        if rpath.exists() and (
+            allowed_paths is None
+            or "master/riders.xlsx" in allowed_paths
+        ):
             rel_path = str(rpath.relative_to(LANDING_DIR))
             checksum = sha256_file(rpath)
             if check_and_prepare_file(cur, rel_path, checksum, ["raw.riders", "staging.riders"]):
@@ -820,7 +1040,15 @@ def ingest_and_stage_reference() -> list[dict]:
         for ref_file in sorted((LANDING_DIR / "reference").glob("*")):
             if not ref_file.is_file():
                 continue
+
             rel_path = str(ref_file.relative_to(LANDING_DIR))
+
+            if (
+                allowed_paths is not None
+                and rel_path not in allowed_paths
+            ):
+                continue
+
             checksum = sha256_file(ref_file)
             if not check_and_prepare_file(cur, rel_path, checksum, ["raw.reference_data", "staging.reference_data"]):
                 continue

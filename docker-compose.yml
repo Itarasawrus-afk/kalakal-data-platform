@@ -68,7 +68,34 @@ services:
     command:
       - -c
       - |
+        set -e
         airflow db migrate
+        python -c "
+        import os
+        import psycopg2
+        from pathlib import Path
+
+        conn = psycopg2.connect(os.environ['AIRFLOW_CONN_KALAKAL_DW'])
+
+        try:
+            with conn:
+                with conn.cursor() as cur:
+                    for filename in [
+                        '00_ingestion_migration.sql',
+                        '01_warehouse_ddl.sql',
+                        '04_serving_layer.sql',
+                        '07_pipeline_audit.sql',
+                        '09_warehouse_state.sql'
+                    ]:
+                        print(f'Executing {filename}', flush=True)
+                        cur.execute(
+                            (Path('/opt/airflow/sql') / filename)
+                            .read_text(encoding='utf-8')
+                        )
+            print('Warehouse initialization completed.')
+        finally:
+            conn.close()
+        "
     restart: "no"
 
   airflow-apiserver:
@@ -134,6 +161,32 @@ services:
     depends_on:
       postgres-dw:
         condition: service_healthy
+
+  metabase-bootstrap:
+    image: python:3.12.8-slim
+    working_dir: /app/dashboard
+    command: ["python", "-u", "bootstrap_metabase.py"]
+    environment:
+      METABASE_URL: http://metabase:3000
+      METABASE_ADMIN_EMAIL: ${METABASE_ADMIN_EMAIL}
+      METABASE_ADMIN_PASSWORD: ${METABASE_ADMIN_PASSWORD}
+      METABASE_ADMIN_FIRST_NAME: ${METABASE_ADMIN_FIRST_NAME:-Kalakal}
+      METABASE_ADMIN_LAST_NAME: ${METABASE_ADMIN_LAST_NAME:-Administrator}
+      METABASE_SITE_NAME: ${METABASE_SITE_NAME:-Kalakal Retail Intelligence}
+      BI_DB_HOST: postgres-dw
+      DW_DB_NAME: ${DW_DB_NAME}
+      BI_READER_PASSWORD: ${BI_READER_PASSWORD}
+      PYTHONDONTWRITEBYTECODE: "1"
+    volumes:
+      - ./dashboard:/app/dashboard:ro
+    depends_on:
+      metabase:
+        condition: service_healthy
+      airflow-init:
+        condition: service_completed_successfully
+      postgres-dw:
+        condition: service_healthy
+    restart: "no"
 
 volumes:
   airflow-db-volume:

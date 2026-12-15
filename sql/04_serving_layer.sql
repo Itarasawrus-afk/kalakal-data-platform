@@ -1,3 +1,4 @@
+
 -- ============================================================================
 -- TASK 6: KALAKAL RETAIL DATA PLATFORM
 -- Serving Layer and Business Intelligence

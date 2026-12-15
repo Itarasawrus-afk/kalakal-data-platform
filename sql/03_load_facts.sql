@@ -2,7 +2,25 @@
 -- TASK 3: LOAD FACT TABLES (warehouse)
 -- Idempotent: Uses ON CONFLICT DO UPDATE for safe re-runs & file re-deliveries
 -- ============================================================================
+-- Precompute normalized loyalty-card mappings for faster POS loading
+DROP TABLE IF EXISTS tmp_bridge_customer_normalized;
 
+CREATE TEMP TABLE tmp_bridge_customer_normalized AS
+SELECT
+    REGEXP_REPLACE(
+        UPPER(TRIM(suki_card_no)),
+        '[^A-Z0-9]', '', 'g'
+    ) AS normalized_card,
+    customer_id,
+    effective_from,
+    effective_to
+FROM warehouse.bridge_customer_card
+WHERE NULLIF(TRIM(suki_card_no), '') IS NOT NULL;
+
+CREATE INDEX idx_tmp_bridge_normalized_card
+ON tmp_bridge_customer_normalized (normalized_card);
+
+ANALYZE tmp_bridge_customer_normalized;
 -- ----------------------------------------------------------------------------
 -- 1. LOAD fact_pos_sales (Transaction Line Grain — Signed Voids & Returns)
 -- ----------------------------------------------------------------------------
@@ -52,9 +70,17 @@ LEFT JOIN warehouse.dim_store st
 LEFT JOIN warehouse.dim_product pr
     ON s.sku = pr.sku
    AND s.business_date BETWEEN pr.effective_from AND pr.effective_to
-LEFT JOIN warehouse.bridge_customer_card b
-    ON NULLIF(TRIM(s.suki_card_no), '') = b.suki_card_no
-   AND s.business_date BETWEEN b.effective_from AND b.effective_to
+LEFT JOIN LATERAL (
+    SELECT MIN(bc.customer_id) AS customer_id
+    FROM tmp_bridge_customer_normalized bc
+    WHERE NULLIF(TRIM(s.suki_card_no), '') IS NOT NULL
+      AND bc.normalized_card = REGEXP_REPLACE(
+            UPPER(TRIM(s.suki_card_no)),
+            '[^A-Z0-9]', '', 'g'
+          )
+      AND s.business_date BETWEEN bc.effective_from AND bc.effective_to
+    HAVING COUNT(DISTINCT bc.customer_id) = 1
+) b ON TRUE
 LEFT JOIN warehouse.dim_customer cu
     ON b.customer_id = cu.customer_id
    AND s.business_date BETWEEN cu.effective_from AND cu.effective_to

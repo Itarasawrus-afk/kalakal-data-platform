@@ -1,0 +1,11 @@
+﻿question,card_id,trial_1_ms,trial_2_ms,trial_3_ms,average_ms,minimum_ms,maximum_ms,threshold_ms,status
+KPI 01 - Net POS Sales,27,569.205,198.93,191.745,319.96,191.745,569.205,3000,PASS
+KPI 2 — Completed Online Sales,28,205.92,126.274,192.219,174.805,126.274,205.92,3000,PASS
+KPI 3 — On-Time Delivery Rate,29,260.156,160.173,137.862,186.064,137.862,260.156,3000,PASS
+KPI 04 - Stockout Rate,30,207.483,198.472,142.442,182.799,142.442,207.483,3000,PASS
+Q1. How do net in-store sales change over time?,31,246.761,154.255,295.405,232.14,154.255,295.405,3000,PASS
+Q2. Which regions and store formats generate the highest net merchandise sales?,32,163.226,146.174,130.529,146.643,130.529,163.226,3000,PASS
+Q5. How do in-store and completed online merchandise sales compare over time?,35,244.88,164.536,113.768,174.395,113.768,244.88,3000,PASS
+Q3. Which regions have the best on-time delivery performance?,33,118.053,93.607,81.347,97.669,81.347,118.053,3000,PASS
+Q4. Which regions experience the highest stockout rates?,34,115.426,88.683,132.361,112.157,88.683,132.361,3000,PASS
+Q6. How does sales performance differ when classified by historical versus current store formats?,36,180.553,90.587,76.8,115.98,76.8,180.553,3000,PASS

@@ -1,0 +1,1776 @@
+{
+  "export_version": 1,
+  "metabase_version": "v0.50.25",
+  "database_name": "Kalakal Serving Layer",
+  "collection": {
+    "name": "Kalakal Retail Intelligence",
+    "description": "Retail sales, fulfillment, inventory and historical store analytics."
+  },
+  "dashboard": {
+    "id": 2,
+    "name": "Kalakal Retail Intelligence Dashboard",
+    "description": "Executive dashboard for retail sales, online fulfillment, inventory availability, and historical store performance.",
+    "parameters": [
+      {
+        "name": "Date Range",
+        "slug": "date_range",
+        "id": "eafa5bcd",
+        "type": "date/range",
+        "sectionId": "date"
+      },
+      {
+        "name": "Region",
+        "slug": "region",
+        "id": "5b8ce787",
+        "type": "string/=",
+        "sectionId": "string"
+      },
+      {
+        "name": "Store Format",
+        "slug": "store_format",
+        "id": "6e2a31c0",
+        "type": "string/=",
+        "sectionId": "string"
+      }
+    ],
+    "auto_apply_filters": true
+  },
+  "questions": [
+    {
+      "id": 27,
+      "name": "KPI 01 - Net POS Sales",
+      "description": null,
+      "display": "scalar",
+      "dataset_query": {
+        "database": 2,
+        "type": "native",
+        "native": {
+          "template-tags": {
+            "date_filter": {
+              "type": "dimension",
+              "name": "date_filter",
+              "id": "3eb43dda-7ee9-4fa4-8b40-b17211da7b1f",
+              "display-name": "Date Filter",
+              "default": null,
+              "dimension": [
+                "field",
+                96,
+                null
+              ],
+              "widget-type": "date/range"
+            },
+            "region_filter": {
+              "type": "dimension",
+              "name": "region_filter",
+              "id": "4c54ffde-e5e7-4cfb-94be-42fbe5ca4a50",
+              "display-name": "Region Filter",
+              "dimension": [
+                "field",
+                97,
+                null
+              ],
+              "widget-type": "string/="
+            },
+            "format_filter": {
+              "type": "dimension",
+              "name": "format_filter",
+              "id": "70956edd-4aa5-407b-83c3-908198e51564",
+              "display-name": "Format Filter",
+              "dimension": [
+                "field",
+                104,
+                null
+              ],
+              "widget-type": "string/="
+            }
+          },
+          "query": "SELECT\n  COALESCE(SUM(net_sales), 0) AS net_pos_sales\nFROM\n  serving.agg_pos_sales_daily\nWHERE\n  1 = 1 [[AND {{date_filter}}]] [[AND {{region_filter}}]] [[AND {{format_filter}}]];"
+        }
+      },
+      "visualization_settings": {},
+      "parameters": [
+        {
+          "id": "3eb43dda-7ee9-4fa4-8b40-b17211da7b1f",
+          "type": "date/range",
+          "target": [
+            "dimension",
+            [
+              "template-tag",
+              "date_filter"
+            ]
+          ],
+          "name": "Date Filter",
+          "slug": "date_filter"
+        },
+        {
+          "id": "4c54ffde-e5e7-4cfb-94be-42fbe5ca4a50",
+          "type": "string/=",
+          "target": [
+            "dimension",
+            [
+              "template-tag",
+              "region_filter"
+            ]
+          ],
+          "name": "Region Filter",
+          "slug": "region_filter"
+        },
+        {
+          "id": "70956edd-4aa5-407b-83c3-908198e51564",
+          "type": "string/=",
+          "target": [
+            "dimension",
+            [
+              "template-tag",
+              "format_filter"
+            ]
+          ],
+          "name": "Format Filter",
+          "slug": "format_filter"
+        }
+      ],
+      "parameter_mappings": []
+    },
+    {
+      "id": 28,
+      "name": "KPI 2 — Completed Online Sales",
+      "description": "Net item sales from completed online orders",
+      "display": "scalar",
+      "dataset_query": {
+        "database": 2,
+        "type": "native",
+        "native": {
+          "template-tags": {
+            "date_filter": {
+              "type": "dimension",
+              "name": "date_filter",
+              "id": "29f6d235-cf24-4029-9cbf-d55e480d564f",
+              "display-name": "Date Filter",
+              "default": null,
+              "dimension": [
+                "field",
+                76,
+                null
+              ],
+              "widget-type": "date/range",
+              "options": null
+            },
+            "region_filter": {
+              "type": "dimension",
+              "name": "region_filter",
+              "id": "9f703e55-f0d3-43ed-bb38-258260cf507f",
+              "display-name": "Region Filter",
+              "default": null,
+              "dimension": [
+                "field",
+                78,
+                null
+              ],
+              "widget-type": "string/=",
+              "options": null
+            },
+            "format_filter": {
+              "type": "dimension",
+              "name": "format_filter",
+              "id": "5270dc1f-f311-4433-b933-9aa3a6770cd0",
+              "display-name": "Format Filter",
+              "default": null,
+              "dimension": [
+                "field",
+                72,
+                null
+              ],
+              "widget-type": "string/=",
+              "options": null
+            }
+          },
+          "query": "SELECT\n    COALESCE(SUM(net_sales), 0) AS completed_online_sales\nFROM serving.agg_online_sales_daily\nWHERE 1 = 1\n[[AND {{date_filter}}]]\n[[AND {{region_filter}}]]\n[[AND {{format_filter}}]];"
+        }
+      },
+      "visualization_settings": {},
+      "parameters": [
+        {
+          "id": "29f6d235-cf24-4029-9cbf-d55e480d564f",
+          "type": "date/range",
+          "target": [
+            "dimension",
+            [
+              "template-tag",
+              "date_filter"
+            ]
+          ],
+          "name": "Date Filter",
+          "slug": "date_filter"
+        },
+        {
+          "id": "9f703e55-f0d3-43ed-bb38-258260cf507f",
+          "type": "string/=",
+          "target": [
+            "dimension",
+            [
+              "template-tag",
+              "region_filter"
+            ]
+          ],
+          "name": "Region Filter",
+          "slug": "region_filter"
+        },
+        {
+          "id": "5270dc1f-f311-4433-b933-9aa3a6770cd0",
+          "type": "string/=",
+          "target": [
+            "dimension",
+            [
+              "template-tag",
+              "format_filter"
+            ]
+          ],
+          "name": "Format Filter",
+          "slug": "format_filter"
+        }
+      ],
+      "parameter_mappings": []
+    },
+    {
+      "id": 29,
+      "name": "KPI 3 — On-Time Delivery Rate",
+      "description": "Proportion of evaluated deliveries completed on time",
+      "display": "scalar",
+      "dataset_query": {
+        "database": 2,
+        "type": "native",
+        "native": {
+          "template-tags": {
+            "date_filter": {
+              "type": "dimension",
+              "name": "date_filter",
+              "id": "557b4885-77e3-4238-af8d-1684f392d685",
+              "display-name": "Date Filter",
+              "default": null,
+              "dimension": [
+                "field",
+                111,
+                null
+              ],
+              "widget-type": "date/range",
+              "options": null
+            },
+            "region_filter": {
+              "type": "dimension",
+              "name": "region_filter",
+              "id": "0927128f-7a74-4812-af21-ee534c60de9f",
+              "display-name": "Region Filter",
+              "default": null,
+              "dimension": [
+                "field",
+                107,
+                null
+              ],
+              "widget-type": "string/=",
+              "options": null
+            },
+            "format_filter": {
+              "type": "dimension",
+              "name": "format_filter",
+              "id": "722c8d5e-9bf3-444e-bc85-c49b1d37fdc6",
+              "display-name": "Format Filter",
+              "default": null,
+              "dimension": [
+                "field",
+                110,
+                null
+              ],
+              "widget-type": "string/=",
+              "options": null
+            }
+          },
+          "query": "SELECT\n    SUM(on_time_deliveries)::NUMERIC\n    / NULLIF(SUM(evaluated_deliveries), 0)\n    AS on_time_delivery_rate\nFROM serving.agg_fulfillment_daily\nWHERE 1 = 1\n[[AND {{date_filter}}]]\n[[AND {{region_filter}}]]\n[[AND {{format_filter}}]];"
+        }
+      },
+      "visualization_settings": {},
+      "parameters": [
+        {
+          "id": "557b4885-77e3-4238-af8d-1684f392d685",
+          "type": "date/range",
+          "target": [
+            "dimension",
+            [
+              "template-tag",
+              "date_filter"
+            ]
+          ],
+          "name": "Date Filter",
+          "slug": "date_filter"
+        },
+        {
+          "id": "0927128f-7a74-4812-af21-ee534c60de9f",
+          "type": "string/=",
+          "target": [
+            "dimension",
+            [
+              "template-tag",
+              "region_filter"
+            ]
+          ],
+          "name": "Region Filter",
+          "slug": "region_filter"
+        },
+        {
+          "id": "722c8d5e-9bf3-444e-bc85-c49b1d37fdc6",
+          "type": "string/=",
+          "target": [
+            "dimension",
+            [
+              "template-tag",
+              "format_filter"
+            ]
+          ],
+          "name": "Format Filter",
+          "slug": "format_filter"
+        }
+      ],
+      "parameter_mappings": []
+    },
+    {
+      "id": 30,
+      "name": "KPI 04 - Stockout Rate",
+      "description": "Proportion of merchandise inventory observations with stockouts",
+      "display": "scalar",
+      "dataset_query": {
+        "database": 2,
+        "type": "native",
+        "native": {
+          "template-tags": {
+            "date_filter": {
+              "type": "dimension",
+              "name": "date_filter",
+              "id": "641da8bf-bc54-4efd-b2c9-2498089da2ef",
+              "display-name": "Date Filter",
+              "default": null,
+              "dimension": [
+                "field",
+                87,
+                null
+              ],
+              "widget-type": "date/range",
+              "options": null
+            },
+            "region_filter": {
+              "type": "dimension",
+              "name": "region_filter",
+              "id": "dbbb6f28-aa21-482e-a40c-b6b642c86f57",
+              "display-name": "Region Filter",
+              "default": null,
+              "dimension": [
+                "field",
+                83,
+                null
+              ],
+              "widget-type": "string/=",
+              "options": null
+            },
+            "format_filter": {
+              "type": "dimension",
+              "name": "format_filter",
+              "id": "55d8b5d8-e952-443a-9616-a515594e7c15",
+              "display-name": "Format Filter",
+              "default": null,
+              "dimension": [
+                "field",
+                86,
+                null
+              ],
+              "widget-type": "string/=",
+              "options": null
+            }
+          },
+          "query": "SELECT\n    SUM(stockout_observations)::NUMERIC\n    / NULLIF(SUM(inventory_observations), 0)\n    AS stockout_rate\nFROM serving.agg_inventory_weekly\nWHERE 1 = 1\n[[AND {{date_filter}}]]\n[[AND {{region_filter}}]]\n[[AND {{format_filter}}]];"
+        }
+      },
+      "visualization_settings": {},
+      "parameters": [
+        {
+          "id": "641da8bf-bc54-4efd-b2c9-2498089da2ef",
+          "type": "date/range",
+          "target": [
+            "dimension",
+            [
+              "template-tag",
+              "date_filter"
+            ]
+          ],
+          "name": "Date Filter",
+          "slug": "date_filter"
+        },
+        {
+          "id": "dbbb6f28-aa21-482e-a40c-b6b642c86f57",
+          "type": "string/=",
+          "target": [
+            "dimension",
+            [
+              "template-tag",
+              "region_filter"
+            ]
+          ],
+          "name": "Region Filter",
+          "slug": "region_filter"
+        },
+        {
+          "id": "55d8b5d8-e952-443a-9616-a515594e7c15",
+          "type": "string/=",
+          "target": [
+            "dimension",
+            [
+              "template-tag",
+              "format_filter"
+            ]
+          ],
+          "name": "Format Filter",
+          "slug": "format_filter"
+        }
+      ],
+      "parameter_mappings": []
+    },
+    {
+      "id": 31,
+      "name": "Q1. How do net in-store sales change over time?",
+      "description": null,
+      "display": "line",
+      "dataset_query": {
+        "database": 2,
+        "type": "native",
+        "native": {
+          "template-tags": {
+            "date_filter": {
+              "type": "dimension",
+              "name": "date_filter",
+              "id": "efe8423b-b17d-4615-8725-5253223052e1",
+              "display-name": "Date Filter",
+              "default": null,
+              "dimension": [
+                "field",
+                96,
+                null
+              ],
+              "widget-type": "date/range",
+              "options": null
+            },
+            "region_filter": {
+              "type": "dimension",
+              "name": "region_filter",
+              "id": "1772afb0-e7ce-4d8d-84de-6bea74bade6b",
+              "display-name": "Region Filter",
+              "default": null,
+              "dimension": [
+                "field",
+                97,
+                null
+              ],
+              "widget-type": "string/=",
+              "options": null
+            },
+            "format_filter": {
+              "type": "dimension",
+              "name": "format_filter",
+              "id": "a6388986-37fd-42e2-bdf8-a7236b5e188e",
+              "display-name": "Format Filter",
+              "default": null,
+              "dimension": [
+                "field",
+                104,
+                null
+              ],
+              "widget-type": "string/=",
+              "options": null
+            }
+          },
+          "query": "SELECT\n    DATE_TRUNC('month', business_date)::DATE AS month,\n    SUM(net_sales) AS net_pos_sales\nFROM serving.agg_pos_sales_daily\nWHERE 1 = 1\n[[AND {{date_filter}}]]\n[[AND {{region_filter}}]]\n[[AND {{format_filter}}]]\nGROUP BY 1\nORDER BY 1;"
+        }
+      },
+      "visualization_settings": {
+        "graph.dimensions": [
+          "month"
+        ],
+        "graph.x_axis.title_text": "Month",
+        "graph.y_axis.title_text": "Net POS Sales (PHP)",
+        "graph.metrics": [
+          "net_pos_sales"
+        ]
+      },
+      "parameters": [
+        {
+          "id": "efe8423b-b17d-4615-8725-5253223052e1",
+          "type": "date/range",
+          "target": [
+            "dimension",
+            [
+              "template-tag",
+              "date_filter"
+            ]
+          ],
+          "name": "Date Filter",
+          "slug": "date_filter"
+        },
+        {
+          "id": "1772afb0-e7ce-4d8d-84de-6bea74bade6b",
+          "type": "string/=",
+          "target": [
+            "dimension",
+            [
+              "template-tag",
+              "region_filter"
+            ]
+          ],
+          "name": "Region Filter",
+          "slug": "region_filter"
+        },
+        {
+          "id": "a6388986-37fd-42e2-bdf8-a7236b5e188e",
+          "type": "string/=",
+          "target": [
+            "dimension",
+            [
+              "template-tag",
+              "format_filter"
+            ]
+          ],
+          "name": "Format Filter",
+          "slug": "format_filter"
+        }
+      ],
+      "parameter_mappings": []
+    },
+    {
+      "id": 32,
+      "name": "Q2. Which regions and store formats generate the highest net merchandise sales?",
+      "description": "Determine which geographic markets and store formats contribute most to merchandise sales.",
+      "display": "bar",
+      "dataset_query": {
+        "database": 2,
+        "type": "native",
+        "native": {
+          "template-tags": {
+            "date_filter": {
+              "type": "dimension",
+              "name": "date_filter",
+              "id": "f764cc8f-3986-45cd-97c3-f1d1cc1c72c6",
+              "display-name": "Date Filter",
+              "default": null,
+              "dimension": [
+                "field",
+                96,
+                null
+              ],
+              "widget-type": "date/range",
+              "options": null
+            },
+            "region_filter": {
+              "type": "dimension",
+              "name": "region_filter",
+              "id": "cab5da14-eb01-479f-ae52-c1f045e198d6",
+              "display-name": "Region Filter",
+              "default": null,
+              "dimension": [
+                "field",
+                97,
+                null
+              ],
+              "widget-type": "string/=",
+              "options": null
+            },
+            "format_filter": {
+              "type": "dimension",
+              "name": "format_filter",
+              "id": "9537cd53-8f1d-406c-8e75-e67125c57338",
+              "display-name": "Format Filter",
+              "default": null,
+              "dimension": [
+                "field",
+                104,
+                null
+              ],
+              "widget-type": "string/=",
+              "options": null
+            }
+          },
+          "query": "SELECT\n    region,\n    store_format,\n    COALESCE(SUM(merchandise_sales), 0)\n        AS net_merchandise_sales\nFROM serving.agg_pos_sales_daily\nWHERE 1 = 1\n[[AND {{date_filter}}]]\n[[AND {{region_filter}}]]\n[[AND {{format_filter}}]]\nGROUP BY region, store_format\nORDER BY net_merchandise_sales DESC;"
+        }
+      },
+      "visualization_settings": {
+        "graph.dimensions": [
+          "region",
+          "store_format"
+        ],
+        "graph.series_order_dimension": null,
+        "graph.series_order": null,
+        "stackable.stack_type": "stacked",
+        "graph.y_axis.title_text": "Net Merchandise Sales (PHP)",
+        "graph.x_axis.title_text": "Region",
+        "graph.metrics": [
+          "net_merchandise_sales"
+        ]
+      },
+      "parameters": [
+        {
+          "id": "f764cc8f-3986-45cd-97c3-f1d1cc1c72c6",
+          "type": "date/range",
+          "target": [
+            "dimension",
+            [
+              "template-tag",
+              "date_filter"
+            ]
+          ],
+          "name": "Date Filter",
+          "slug": "date_filter"
+        },
+        {
+          "id": "cab5da14-eb01-479f-ae52-c1f045e198d6",
+          "type": "string/=",
+          "target": [
+            "dimension",
+            [
+              "template-tag",
+              "region_filter"
+            ]
+          ],
+          "name": "Region Filter",
+          "slug": "region_filter"
+        },
+        {
+          "id": "9537cd53-8f1d-406c-8e75-e67125c57338",
+          "type": "string/=",
+          "target": [
+            "dimension",
+            [
+              "template-tag",
+              "format_filter"
+            ]
+          ],
+          "name": "Format Filter",
+          "slug": "format_filter"
+        }
+      ],
+      "parameter_mappings": []
+    },
+    {
+      "id": 33,
+      "name": "Q3. Which regions have the best on-time delivery performance?",
+      "description": "Identify regions requiring improvements in delivery operations.",
+      "display": "row",
+      "dataset_query": {
+        "database": 2,
+        "type": "native",
+        "native": {
+          "template-tags": {
+            "date_filter": {
+              "type": "dimension",
+              "name": "date_filter",
+              "id": "3e9ec5e2-e2f9-49b3-a33d-f119c3ac5d88",
+              "display-name": "Date Filter",
+              "default": null,
+              "dimension": [
+                "field",
+                111,
+                null
+              ],
+              "widget-type": "date/range",
+              "options": null
+            },
+            "region_filter": {
+              "type": "dimension",
+              "name": "region_filter",
+              "id": "7357d792-78ae-4f53-8738-116c7f12f35d",
+              "display-name": "Region Filter",
+              "default": null,
+              "dimension": [
+                "field",
+                107,
+                null
+              ],
+              "widget-type": "string/=",
+              "options": null
+            },
+            "format_filter": {
+              "type": "dimension",
+              "name": "format_filter",
+              "id": "c974b76a-cc8b-4a50-9409-f3b8f355e891",
+              "display-name": "Format Filter",
+              "default": null,
+              "dimension": [
+                "field",
+                110,
+                null
+              ],
+              "widget-type": "string/=",
+              "options": null
+            }
+          },
+          "query": "SELECT\n    region,\n    SUM(on_time_deliveries)::NUMERIC\n    / NULLIF(SUM(evaluated_deliveries), 0)\n        AS on_time_delivery_rate\nFROM serving.agg_fulfillment_daily\nWHERE 1 = 1\n[[AND {{date_filter}}]]\n[[AND {{region_filter}}]]\n[[AND {{format_filter}}]]\nGROUP BY region\nHAVING SUM(evaluated_deliveries) > 0\nORDER BY on_time_delivery_rate DESC;"
+        }
+      },
+      "visualization_settings": {
+        "graph.dimensions": [
+          "region"
+        ],
+        "graph.y_axis.title_text": "On-Time Delivery Rate (%)",
+        "graph.x_axis.title_text": "Region",
+        "column_settings": {
+          "[\"name\",\"on_time_delivery_rate\"]": {
+            "number_style": "percent",
+            "decimals": 2
+          }
+        },
+        "graph.metrics": [
+          "on_time_delivery_rate"
+        ]
+      },
+      "parameters": [
+        {
+          "id": "3e9ec5e2-e2f9-49b3-a33d-f119c3ac5d88",
+          "type": "date/range",
+          "target": [
+            "dimension",
+            [
+              "template-tag",
+              "date_filter"
+            ]
+          ],
+          "name": "Date Filter",
+          "slug": "date_filter"
+        },
+        {
+          "id": "7357d792-78ae-4f53-8738-116c7f12f35d",
+          "type": "string/=",
+          "target": [
+            "dimension",
+            [
+              "template-tag",
+              "region_filter"
+            ]
+          ],
+          "name": "Region Filter",
+          "slug": "region_filter"
+        },
+        {
+          "id": "c974b76a-cc8b-4a50-9409-f3b8f355e891",
+          "type": "string/=",
+          "target": [
+            "dimension",
+            [
+              "template-tag",
+              "format_filter"
+            ]
+          ],
+          "name": "Format Filter",
+          "slug": "format_filter"
+        }
+      ],
+      "parameter_mappings": []
+    },
+    {
+      "id": 34,
+      "name": "Q4. Which regions experience the highest stockout rates?",
+      "description": "Identify regions experiencing inventory availability problems and potential replenishment issues.",
+      "display": "row",
+      "dataset_query": {
+        "database": 2,
+        "type": "native",
+        "native": {
+          "template-tags": {
+            "date_filter": {
+              "type": "dimension",
+              "name": "date_filter",
+              "id": "f1f3a111-f786-4b3c-be32-abf560717f50",
+              "display-name": "Date Filter",
+              "default": null,
+              "dimension": [
+                "field",
+                87,
+                null
+              ],
+              "widget-type": "date/range",
+              "options": null
+            },
+            "region_filter": {
+              "type": "dimension",
+              "name": "region_filter",
+              "id": "24492245-c0b5-4e9e-8cef-078ec006e7ce",
+              "display-name": "Region Filter",
+              "default": null,
+              "dimension": [
+                "field",
+                83,
+                null
+              ],
+              "widget-type": "string/=",
+              "options": null
+            },
+            "format_filter": {
+              "type": "dimension",
+              "name": "format_filter",
+              "id": "48bd0b10-74cd-4ad3-9ba1-11e46a6d71a9",
+              "display-name": "Format Filter",
+              "default": null,
+              "dimension": [
+                "field",
+                86,
+                null
+              ],
+              "widget-type": "string/=",
+              "options": null
+            }
+          },
+          "query": "SELECT\n    region,\n    SUM(stockout_observations)::NUMERIC\n    / NULLIF(SUM(inventory_observations), 0)\n        AS stockout_rate\nFROM serving.agg_inventory_weekly\nWHERE 1 = 1\n[[AND {{date_filter}}]]\n[[AND {{region_filter}}]]\n[[AND {{format_filter}}]]\nGROUP BY region\nHAVING SUM(inventory_observations) > 0\nORDER BY stockout_rate DESC;"
+        }
+      },
+      "visualization_settings": {
+        "graph.dimensions": [
+          "region"
+        ],
+        "graph.y_axis.title_text": "Stockout Rate (%)",
+        "graph.x_axis.title_text": "Region",
+        "column_settings": {
+          "[\"name\",\"stockout_rate\"]": {
+            "number_style": "percent",
+            "decimals": 2
+          }
+        },
+        "graph.metrics": [
+          "stockout_rate"
+        ]
+      },
+      "parameters": [
+        {
+          "id": "f1f3a111-f786-4b3c-be32-abf560717f50",
+          "type": "date/range",
+          "target": [
+            "dimension",
+            [
+              "template-tag",
+              "date_filter"
+            ]
+          ],
+          "name": "Date Filter",
+          "slug": "date_filter"
+        },
+        {
+          "id": "24492245-c0b5-4e9e-8cef-078ec006e7ce",
+          "type": "string/=",
+          "target": [
+            "dimension",
+            [
+              "template-tag",
+              "region_filter"
+            ]
+          ],
+          "name": "Region Filter",
+          "slug": "region_filter"
+        },
+        {
+          "id": "48bd0b10-74cd-4ad3-9ba1-11e46a6d71a9",
+          "type": "string/=",
+          "target": [
+            "dimension",
+            [
+              "template-tag",
+              "format_filter"
+            ]
+          ],
+          "name": "Format Filter",
+          "slug": "format_filter"
+        }
+      ],
+      "parameter_mappings": []
+    },
+    {
+      "id": 35,
+      "name": "Q5. How do in-store and completed online merchandise sales compare over time?",
+      "description": "Compare the performance of physical and online sales channels.",
+      "display": "bar",
+      "dataset_query": {
+        "database": 2,
+        "type": "native",
+        "native": {
+          "template-tags": {
+            "date_filter": {
+              "type": "dimension",
+              "name": "date_filter",
+              "id": "bfa7bd16-ee64-45ed-b68f-b22c06cb1779",
+              "display-name": "Date Filter",
+              "default": null,
+              "dimension": [
+                "field",
+                89,
+                null
+              ],
+              "widget-type": "date/range",
+              "options": null
+            },
+            "region_filter": {
+              "type": "dimension",
+              "name": "region_filter",
+              "id": "246b5b1d-1c59-42ab-9068-3b1b6cd30b58",
+              "display-name": "Region Filter",
+              "default": null,
+              "dimension": [
+                "field",
+                91,
+                null
+              ],
+              "widget-type": "string/=",
+              "options": null
+            },
+            "format_filter": {
+              "type": "dimension",
+              "name": "format_filter",
+              "id": "5687dda3-3757-4c80-b667-3da2003cd0c3",
+              "display-name": "Format Filter",
+              "default": null,
+              "dimension": [
+                "field",
+                92,
+                null
+              ],
+              "widget-type": "string/=",
+              "options": null
+            }
+          },
+          "query": "SELECT\n    DATE_TRUNC('month', business_date)::DATE AS month,\n    SUM(pos_sales) AS pos_merchandise_sales,\n    SUM(online_sales) AS online_merchandise_sales\nFROM serving.v_channel_comparison\nWHERE 1 = 1\n[[AND {{date_filter}}]]\n[[AND {{region_filter}}]]\n[[AND {{format_filter}}]]\nGROUP BY 1\nORDER BY 1;"
+        }
+      },
+      "visualization_settings": {
+        "graph.dimensions": [
+          "month"
+        ],
+        "graph.x_axis.title_text": "Month",
+        "series_settings": {
+          "pos_merchandise_sales": {
+            "title": "In-Store Sales"
+          },
+          "online_merchandise_sales": {
+            "title": "Online Sales"
+          }
+        },
+        "graph.metrics": [
+          "pos_merchandise_sales",
+          "online_merchandise_sales"
+        ]
+      },
+      "parameters": [
+        {
+          "id": "bfa7bd16-ee64-45ed-b68f-b22c06cb1779",
+          "type": "date/range",
+          "target": [
+            "dimension",
+            [
+              "template-tag",
+              "date_filter"
+            ]
+          ],
+          "name": "Date Filter",
+          "slug": "date_filter"
+        },
+        {
+          "id": "246b5b1d-1c59-42ab-9068-3b1b6cd30b58",
+          "type": "string/=",
+          "target": [
+            "dimension",
+            [
+              "template-tag",
+              "region_filter"
+            ]
+          ],
+          "name": "Region Filter",
+          "slug": "region_filter"
+        },
+        {
+          "id": "5687dda3-3757-4c80-b667-3da2003cd0c3",
+          "type": "string/=",
+          "target": [
+            "dimension",
+            [
+              "template-tag",
+              "format_filter"
+            ]
+          ],
+          "name": "Format Filter",
+          "slug": "format_filter"
+        }
+      ],
+      "parameter_mappings": []
+    },
+    {
+      "id": 36,
+      "name": "Q6. How does sales performance differ when classified by historical versus current store formats?",
+      "description": "Demonstrate how changes in store formats affect historical performance reporting.",
+      "display": "bar",
+      "dataset_query": {
+        "database": 2,
+        "type": "native",
+        "native": {
+          "template-tags": {
+            "date_filter": {
+              "type": "dimension",
+              "name": "date_filter",
+              "id": "8f030742-72e9-48f5-b77e-bcf8902de2fa",
+              "display-name": "Date Filter",
+              "default": null,
+              "dimension": [
+                "field",
+                113,
+                null
+              ],
+              "widget-type": "date/range",
+              "options": null
+            },
+            "region_filter": {
+              "type": "dimension",
+              "name": "region_filter",
+              "id": "17c24c94-d194-4f07-9914-070f56883cb3",
+              "display-name": "Region Filter",
+              "default": null,
+              "dimension": [
+                "field",
+                115,
+                null
+              ],
+              "widget-type": "string/=",
+              "options": null
+            },
+            "format_filter": {
+              "type": "dimension",
+              "name": "format_filter",
+              "id": "c0e868d8-ec3b-413f-8ab7-dddf81faf837",
+              "display-name": "Format Filter",
+              "default": null,
+              "dimension": [
+                "field",
+                114,
+                null
+              ],
+              "widget-type": "string/=",
+              "options": null
+            }
+          },
+          "query": "WITH filtered_sales AS (\n    SELECT\n        store_format,\n        current_store_format,\n        net_sales\n    FROM serving.agg_store_format_history\n    WHERE 1 = 1\n    [[AND {{date_filter}}]]\n    [[AND {{region_filter}}]]\n    [[AND {{format_filter}}]]\n),\nhistorical AS (\n    SELECT\n        store_format AS format,\n        SUM(net_sales) AS historical_sales\n    FROM filtered_sales\n    GROUP BY store_format\n),\ncurrent_classification AS (\n    SELECT\n        current_store_format AS format,\n        SUM(net_sales) AS current_sales\n    FROM filtered_sales\n    GROUP BY current_store_format\n)\nSELECT\n    COALESCE(h.format, c.format) AS store_format,\n    COALESCE(h.historical_sales, 0) AS as_it_was,\n    COALESCE(c.current_sales, 0) AS as_it_is\nFROM historical h\nFULL OUTER JOIN current_classification c\n    ON h.format = c.format\nORDER BY 1;"
+        }
+      },
+      "visualization_settings": {
+        "graph.dimensions": [
+          "store_format"
+        ],
+        "series_settings": {
+          "as_it_was": {
+            "title": "Historical Store Format"
+          },
+          "as_it_is": {
+            "title": "Current Store Format"
+          }
+        },
+        "graph.x_axis.title_text": "Store Format",
+        "graph.metrics": [
+          "as_it_was",
+          "as_it_is"
+        ]
+      },
+      "parameters": [
+        {
+          "id": "8f030742-72e9-48f5-b77e-bcf8902de2fa",
+          "type": "date/range",
+          "target": [
+            "dimension",
+            [
+              "template-tag",
+              "date_filter"
+            ]
+          ],
+          "name": "Date Filter",
+          "slug": "date_filter"
+        },
+        {
+          "id": "17c24c94-d194-4f07-9914-070f56883cb3",
+          "type": "string/=",
+          "target": [
+            "dimension",
+            [
+              "template-tag",
+              "region_filter"
+            ]
+          ],
+          "name": "Region Filter",
+          "slug": "region_filter"
+        },
+        {
+          "id": "c0e868d8-ec3b-413f-8ab7-dddf81faf837",
+          "type": "string/=",
+          "target": [
+            "dimension",
+            [
+              "template-tag",
+              "format_filter"
+            ]
+          ],
+          "name": "Format Filter",
+          "slug": "format_filter"
+        }
+      ],
+      "parameter_mappings": []
+    }
+  ],
+  "dashboard_cards": [
+    {
+      "id": 32,
+      "card_id": 27,
+      "row": 0,
+      "col": 0,
+      "size_x": 12,
+      "size_y": 3,
+      "parameter_mappings": [
+        {
+          "parameter_id": "eafa5bcd",
+          "card_id": 27,
+          "target": [
+            "dimension",
+            [
+              "template-tag",
+              "date_filter"
+            ]
+          ]
+        },
+        {
+          "parameter_id": "5b8ce787",
+          "card_id": 27,
+          "target": [
+            "dimension",
+            [
+              "template-tag",
+              "region_filter"
+            ]
+          ]
+        },
+        {
+          "parameter_id": "6e2a31c0",
+          "card_id": 27,
+          "target": [
+            "dimension",
+            [
+              "template-tag",
+              "format_filter"
+            ]
+          ]
+        }
+      ],
+      "visualization_settings": {
+        "card.description": "Total signed POS sales, including voids and returns",
+        "column_settings": {
+          "[\"name\",\"net_pos_sales\"]": {
+            "prefix": "",
+            "number_separators": ".,",
+            "decimals": 2,
+            "number_style": "currency",
+            "currency": "PHP",
+            "currency_style": "symbol"
+          }
+        }
+      },
+      "dashboard_tab_id": null
+    },
+    {
+      "id": 33,
+      "card_id": 28,
+      "row": 0,
+      "col": 12,
+      "size_x": 12,
+      "size_y": 3,
+      "parameter_mappings": [
+        {
+          "parameter_id": "eafa5bcd",
+          "card_id": 28,
+          "target": [
+            "dimension",
+            [
+              "template-tag",
+              "date_filter"
+            ]
+          ]
+        },
+        {
+          "parameter_id": "5b8ce787",
+          "card_id": 28,
+          "target": [
+            "dimension",
+            [
+              "template-tag",
+              "region_filter"
+            ]
+          ]
+        },
+        {
+          "parameter_id": "6e2a31c0",
+          "card_id": 28,
+          "target": [
+            "dimension",
+            [
+              "template-tag",
+              "format_filter"
+            ]
+          ]
+        }
+      ],
+      "visualization_settings": {
+        "column_settings": {
+          "[\"name\",\"completed_online_sales\"]": {
+            "number_style": "currency",
+            "currency": "PHP",
+            "decimals": 2
+          }
+        }
+      },
+      "dashboard_tab_id": null
+    },
+    {
+      "id": 34,
+      "card_id": 29,
+      "row": 3,
+      "col": 0,
+      "size_x": 12,
+      "size_y": 3,
+      "parameter_mappings": [
+        {
+          "parameter_id": "eafa5bcd",
+          "card_id": 29,
+          "target": [
+            "dimension",
+            [
+              "template-tag",
+              "date_filter"
+            ]
+          ]
+        },
+        {
+          "parameter_id": "5b8ce787",
+          "card_id": 29,
+          "target": [
+            "dimension",
+            [
+              "template-tag",
+              "region_filter"
+            ]
+          ]
+        },
+        {
+          "parameter_id": "6e2a31c0",
+          "card_id": 29,
+          "target": [
+            "dimension",
+            [
+              "template-tag",
+              "format_filter"
+            ]
+          ]
+        }
+      ],
+      "visualization_settings": {
+        "column_settings": {
+          "[\"name\",\"on_time_delivery_rate\"]": {
+            "number_style": "percent",
+            "decimals": 2
+          }
+        }
+      },
+      "dashboard_tab_id": null
+    },
+    {
+      "id": 35,
+      "card_id": 30,
+      "row": 3,
+      "col": 12,
+      "size_x": 12,
+      "size_y": 3,
+      "parameter_mappings": [
+        {
+          "parameter_id": "eafa5bcd",
+          "card_id": 30,
+          "target": [
+            "dimension",
+            [
+              "template-tag",
+              "date_filter"
+            ]
+          ]
+        },
+        {
+          "parameter_id": "5b8ce787",
+          "card_id": 30,
+          "target": [
+            "dimension",
+            [
+              "template-tag",
+              "region_filter"
+            ]
+          ]
+        },
+        {
+          "parameter_id": "6e2a31c0",
+          "card_id": 30,
+          "target": [
+            "dimension",
+            [
+              "template-tag",
+              "format_filter"
+            ]
+          ]
+        }
+      ],
+      "visualization_settings": {
+        "column_settings": {
+          "[\"name\",\"stockout_rate\"]": {
+            "number_style": "percent",
+            "decimals": 2
+          }
+        }
+      },
+      "dashboard_tab_id": null
+    },
+    {
+      "id": 36,
+      "card_id": 31,
+      "row": 7,
+      "col": 0,
+      "size_x": 24,
+      "size_y": 8,
+      "parameter_mappings": [
+        {
+          "parameter_id": "eafa5bcd",
+          "card_id": 31,
+          "target": [
+            "dimension",
+            [
+              "template-tag",
+              "date_filter"
+            ]
+          ]
+        },
+        {
+          "parameter_id": "5b8ce787",
+          "card_id": 31,
+          "target": [
+            "dimension",
+            [
+              "template-tag",
+              "region_filter"
+            ]
+          ]
+        },
+        {
+          "parameter_id": "6e2a31c0",
+          "card_id": 31,
+          "target": [
+            "dimension",
+            [
+              "template-tag",
+              "format_filter"
+            ]
+          ]
+        }
+      ],
+      "visualization_settings": {
+        "graph.dimensions": [
+          "month"
+        ],
+        "card.description": "Identify sales trends, seasonality, and periods of strong or weak performance.",
+        "graph.metrics": [
+          "net_pos_sales"
+        ]
+      },
+      "dashboard_tab_id": null
+    },
+    {
+      "id": 37,
+      "card_id": 32,
+      "row": 15,
+      "col": 0,
+      "size_x": 24,
+      "size_y": 10,
+      "parameter_mappings": [
+        {
+          "parameter_id": "eafa5bcd",
+          "card_id": 32,
+          "target": [
+            "dimension",
+            [
+              "template-tag",
+              "date_filter"
+            ]
+          ]
+        },
+        {
+          "parameter_id": "5b8ce787",
+          "card_id": 32,
+          "target": [
+            "dimension",
+            [
+              "template-tag",
+              "region_filter"
+            ]
+          ]
+        },
+        {
+          "parameter_id": "6e2a31c0",
+          "card_id": 32,
+          "target": [
+            "dimension",
+            [
+              "template-tag",
+              "format_filter"
+            ]
+          ]
+        }
+      ],
+      "visualization_settings": {},
+      "dashboard_tab_id": null
+    },
+    {
+      "id": 38,
+      "card_id": 33,
+      "row": 35,
+      "col": 0,
+      "size_x": 24,
+      "size_y": 7,
+      "parameter_mappings": [
+        {
+          "parameter_id": "eafa5bcd",
+          "card_id": 33,
+          "target": [
+            "dimension",
+            [
+              "template-tag",
+              "date_filter"
+            ]
+          ]
+        },
+        {
+          "parameter_id": "5b8ce787",
+          "card_id": 33,
+          "target": [
+            "dimension",
+            [
+              "template-tag",
+              "region_filter"
+            ]
+          ]
+        },
+        {
+          "parameter_id": "6e2a31c0",
+          "card_id": 33,
+          "target": [
+            "dimension",
+            [
+              "template-tag",
+              "format_filter"
+            ]
+          ]
+        }
+      ],
+      "visualization_settings": {},
+      "dashboard_tab_id": null
+    },
+    {
+      "id": 39,
+      "card_id": 34,
+      "row": 42,
+      "col": 0,
+      "size_x": 24,
+      "size_y": 10,
+      "parameter_mappings": [
+        {
+          "parameter_id": "eafa5bcd",
+          "card_id": 34,
+          "target": [
+            "dimension",
+            [
+              "template-tag",
+              "date_filter"
+            ]
+          ]
+        },
+        {
+          "parameter_id": "5b8ce787",
+          "card_id": 34,
+          "target": [
+            "dimension",
+            [
+              "template-tag",
+              "region_filter"
+            ]
+          ]
+        },
+        {
+          "parameter_id": "6e2a31c0",
+          "card_id": 34,
+          "target": [
+            "dimension",
+            [
+              "template-tag",
+              "format_filter"
+            ]
+          ]
+        }
+      ],
+      "visualization_settings": {},
+      "dashboard_tab_id": null
+    },
+    {
+      "id": 40,
+      "card_id": 35,
+      "row": 25,
+      "col": 0,
+      "size_x": 24,
+      "size_y": 9,
+      "parameter_mappings": [
+        {
+          "parameter_id": "eafa5bcd",
+          "card_id": 35,
+          "target": [
+            "dimension",
+            [
+              "template-tag",
+              "date_filter"
+            ]
+          ]
+        },
+        {
+          "parameter_id": "5b8ce787",
+          "card_id": 35,
+          "target": [
+            "dimension",
+            [
+              "template-tag",
+              "region_filter"
+            ]
+          ]
+        },
+        {
+          "parameter_id": "6e2a31c0",
+          "card_id": 35,
+          "target": [
+            "dimension",
+            [
+              "template-tag",
+              "format_filter"
+            ]
+          ]
+        }
+      ],
+      "visualization_settings": {},
+      "dashboard_tab_id": null
+    },
+    {
+      "id": 41,
+      "card_id": 36,
+      "row": 53,
+      "col": 0,
+      "size_x": 24,
+      "size_y": 8,
+      "parameter_mappings": [
+        {
+          "parameter_id": "eafa5bcd",
+          "card_id": 36,
+          "target": [
+            "dimension",
+            [
+              "template-tag",
+              "date_filter"
+            ]
+          ]
+        },
+        {
+          "parameter_id": "5b8ce787",
+          "card_id": 36,
+          "target": [
+            "dimension",
+            [
+              "template-tag",
+              "region_filter"
+            ]
+          ]
+        },
+        {
+          "parameter_id": "6e2a31c0",
+          "card_id": 36,
+          "target": [
+            "dimension",
+            [
+              "template-tag",
+              "format_filter"
+            ]
+          ]
+        }
+      ],
+      "visualization_settings": {},
+      "dashboard_tab_id": null
+    },
+    {
+      "id": 42,
+      "card_id": null,
+      "row": 6,
+      "col": 0,
+      "size_x": 24,
+      "size_y": 1,
+      "parameter_mappings": [],
+      "visualization_settings": {
+        "dashcard.background": false,
+        "virtual_card": {
+          "name": null,
+          "dataset_query": {},
+          "display": "heading",
+          "visualization_settings": {},
+          "archived": false
+        },
+        "text": "Sales Performance"
+      },
+      "dashboard_tab_id": null
+    },
+    {
+      "id": 43,
+      "card_id": null,
+      "row": 34,
+      "col": 0,
+      "size_x": 24,
+      "size_y": 1,
+      "parameter_mappings": [],
+      "visualization_settings": {
+        "dashcard.background": false,
+        "virtual_card": {
+          "name": null,
+          "dataset_query": {},
+          "display": "heading",
+          "visualization_settings": {},
+          "archived": false
+        },
+        "text": "Operational Performance"
+      },
+      "dashboard_tab_id": null
+    },
+    {
+      "id": 44,
+      "card_id": null,
+      "row": 52,
+      "col": 0,
+      "size_x": 24,
+      "size_y": 1,
+      "parameter_mappings": [],
+      "visualization_settings": {
+        "dashcard.background": false,
+        "virtual_card": {
+          "name": null,
+          "dataset_query": {},
+          "display": "heading",
+          "visualization_settings": {},
+          "archived": false
+        },
+        "text": "Historical Store Analysis"
+      },
+      "dashboard_tab_id": null
+    }
+  ],
+  "field_mappings": {
+    "72": {
+      "schema": "serving",
+      "table": "agg_online_sales_daily",
+      "field": "store_format"
+    },
+    "76": {
+      "schema": "serving",
+      "table": "agg_online_sales_daily",
+      "field": "business_date"
+    },
+    "78": {
+      "schema": "serving",
+      "table": "agg_online_sales_daily",
+      "field": "region"
+    },
+    "83": {
+      "schema": "serving",
+      "table": "agg_inventory_weekly",
+      "field": "region"
+    },
+    "86": {
+      "schema": "serving",
+      "table": "agg_inventory_weekly",
+      "field": "store_format"
+    },
+    "87": {
+      "schema": "serving",
+      "table": "agg_inventory_weekly",
+      "field": "business_date"
+    },
+    "89": {
+      "schema": "serving",
+      "table": "v_channel_comparison",
+      "field": "business_date"
+    },
+    "91": {
+      "schema": "serving",
+      "table": "v_channel_comparison",
+      "field": "region"
+    },
+    "92": {
+      "schema": "serving",
+      "table": "v_channel_comparison",
+      "field": "store_format"
+    },
+    "96": {
+      "schema": "serving",
+      "table": "agg_pos_sales_daily",
+      "field": "business_date"
+    },
+    "97": {
+      "schema": "serving",
+      "table": "agg_pos_sales_daily",
+      "field": "region"
+    },
+    "104": {
+      "schema": "serving",
+      "table": "agg_pos_sales_daily",
+      "field": "store_format"
+    },
+    "107": {
+      "schema": "serving",
+      "table": "agg_fulfillment_daily",
+      "field": "region"
+    },
+    "110": {
+      "schema": "serving",
+      "table": "agg_fulfillment_daily",
+      "field": "store_format"
+    },
+    "111": {
+      "schema": "serving",
+      "table": "agg_fulfillment_daily",
+      "field": "business_date"
+    },
+    "113": {
+      "schema": "serving",
+      "table": "agg_store_format_history",
+      "field": "business_date"
+    },
+    "114": {
+      "schema": "serving",
+      "table": "agg_store_format_history",
+      "field": "store_format"
+    },
+    "115": {
+      "schema": "serving",
+      "table": "agg_store_format_history",
+      "field": "region"
+    }
+  },
+  "database_mappings": {
+    "2": {
+      "name": "Kalakal Serving Layer",
+      "engine": "postgres"
+    }
+  }
+}
