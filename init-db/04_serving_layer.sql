@@ -36,7 +36,7 @@ JOIN warehouse.dim_store s
 JOIN warehouse.dim_product p
     ON f.product_key = p.product_key
 GROUP BY 1, 2, 3
-WITH NO DATA;
+WITH DATA;
 
 
 -- ============================================================================
@@ -73,7 +73,7 @@ JOIN warehouse.fact_order_fulfillment o
 WHERE UPPER(o.current_status) = 'COMPLETED'
   AND UPPER(f.order_status) = 'COMPLETED'
 GROUP BY 1, 2, 3
-WITH NO DATA;
+WITH DATA;
 
 
 -- ============================================================================
@@ -108,7 +108,7 @@ JOIN warehouse.dim_date d
 JOIN warehouse.dim_store s
     ON f.store_key = s.store_key
 GROUP BY 1, 2, 3
-WITH NO DATA;
+WITH DATA;
 
 
 -- ============================================================================
@@ -138,7 +138,7 @@ JOIN warehouse.dim_product p
 WHERE p.is_merchandise
   AND p.product_key <> -1
 GROUP BY 1, 2, 3
-WITH NO DATA;
+WITH DATA;
 
 
 -- ============================================================================
@@ -184,7 +184,7 @@ LEFT JOIN warehouse.dim_store c
     ON h.store_code = c.store_code
    AND c.is_current IS TRUE
 GROUP BY 1, 2, 3, 4
-WITH NO DATA;
+WITH DATA;
 
 
 -- ============================================================================

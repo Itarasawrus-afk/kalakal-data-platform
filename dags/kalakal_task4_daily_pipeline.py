@@ -28,9 +28,10 @@ def _business_date(context) -> date:
     conf = (dag_run.conf or {}) if dag_run else {}
     raw = conf.get("business_date")
     if not raw:
-        raise AirflowFailException(
-            'Missing dag_run.conf.business_date. Supply {"business_date":"YYYY-MM-DD"}.'
-        )
+        interval_start = context.get("data_interval_start")
+        if interval_start is None:
+            raise AirflowFailException("Supply business_date for a manual run.")
+        raw = interval_start.in_timezone(MANILA).date().isoformat()
     try:
         return date.fromisoformat(raw)
     except (TypeError, ValueError) as exc:
@@ -56,7 +57,7 @@ def _run_sql_file(filename: str) -> None:
         "blocking data-quality checks, and serving-layer refresh."
     ),
     start_date=pendulum.datetime(2025, 1, 1, tz=MANILA),
-    schedule=None,
+    schedule="0 2 * * *",
     catchup=False,
     max_active_runs=1,
     max_active_tasks=2,
