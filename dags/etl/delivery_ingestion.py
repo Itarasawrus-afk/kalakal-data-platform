@@ -129,7 +129,7 @@ def normalize_result(entry, result):
     return normalized
 
 
-def ingest_delivery(entries):
+def ingest_delivery(entries, on_batch_committed=None):
     validate_entries(entries)
     classified = classify_entries(entries)
 
@@ -161,6 +161,10 @@ def ingest_delivery(entries):
                 entry["business_date"]
             ].append(entry)
 
+    # Persist unchanged-file results.
+    if on_batch_committed is not None and results:
+        on_batch_committed(list(results))
+
     # Reference and rider ingestion
     if reference_entries:
         for entry in reference_entries:
@@ -174,6 +178,8 @@ def ingest_delivery(entries):
         reference_results = ingest_and_stage_reference(
             allowed_paths=allowed_paths
         )
+
+        reference_start = len(results)
 
         reference_map = {
             result["file"]: result
@@ -191,6 +197,11 @@ def ingest_delivery(entries):
 
             results.append(
                 normalize_result(entry, result)
+            )
+
+        if on_batch_committed is not None:
+            on_batch_committed(
+                results[reference_start:]
             )
 
     # Dated source ingestion
@@ -218,7 +229,8 @@ def ingest_delivery(entries):
                         )
 
         results.extend(date_results)
-
+        if on_batch_committed is not None:
+            on_batch_committed(date_results)
         print(
             f"Processed {business_date}: "
             f"{len(date_results)} changed files"

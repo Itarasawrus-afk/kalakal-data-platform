@@ -4,7 +4,7 @@ from pathlib import Path
 from time import perf_counter
 
 from etl.ingest_stage import get_conn
-
+from etl.warehouse_state import mark_warehouse_current
 
 SQL_DIR = Path("/opt/airflow/sql")
 
@@ -34,7 +34,8 @@ def execute_sql_file(cur, filename):
 
 def rebuild_warehouse(
     quality_check_function,
-    dry_run=False,
+    run_id,
+    dry_run=False
 ):
     started = perf_counter()
 
@@ -88,6 +89,7 @@ def rebuild_warehouse(
                 cur.execute(
                     "CALL serving.refresh_all();"
                 )
+                mark_warehouse_current(cur, run_id)
 
             if dry_run:
                 conn.rollback()

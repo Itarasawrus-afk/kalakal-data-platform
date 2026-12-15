@@ -258,3 +258,98 @@ def validate_entries(entries):
         "validated_files": total,
         "failed_files": 0
     }
+
+
+def read_delivery_manifests(manifest_names):
+    """
+    Combine delivery manifests in chronological order.
+
+    Later deliveries override earlier declarations
+    for the same relative source path.
+    """
+
+    if isinstance(manifest_names, str):
+        manifest_names = [manifest_names]
+
+    if not isinstance(manifest_names, list):
+        raise ValueError(
+            "manifest_names must be a list of filenames."
+        )
+
+    if not manifest_names:
+        raise ValueError(
+            "At least one manifest is required."
+        )
+
+    if any(
+        not isinstance(name, str) or not name.strip()
+        for name in manifest_names
+    ):
+        raise ValueError("Invalid manifest filename.")
+
+    if len(set(manifest_names)) != len(manifest_names):
+        raise ValueError("Duplicate manifest filenames.")
+
+    combined = {}
+
+    for manifest_name in manifest_names:
+        entries = read_manifest(manifest_name)
+
+        overridden = 0
+
+        for entry in entries:
+            if entry["path"] in combined:
+                overridden += 1
+
+            combined[entry["path"]] = entry
+
+        print(
+            f"Manifest: {manifest_name} | "
+            f"Declared: {len(entries):,} | "
+            f"Overrides: {overridden:,}",
+            flush=True,
+        )
+
+    result = [
+        combined[path]
+        for path in sorted(combined)
+    ]
+
+    print(
+        f"Combined delivery: {len(result):,} unique files",
+        flush=True,
+    )
+
+    return result
+
+
+def get_delivery_fingerprint(manifest_names):
+    """
+    Generate a deterministic fingerprint of the ordered
+    delivery manifest contents.
+    """
+
+    import json
+
+    if isinstance(manifest_names, str):
+        manifest_names = [manifest_names]
+
+    records = []
+
+    for manifest_name in manifest_names:
+        path = resolve_safe_path(manifest_name)
+
+        records.append({
+            "manifest": manifest_name,
+            "sha256": sha256_file(path),
+        })
+
+    payload = json.dumps(
+        records,
+        sort_keys=True,
+        separators=(",", ":"),
+    )
+
+    return hashlib.sha256(
+        payload.encode("utf-8")
+    ).hexdigest()

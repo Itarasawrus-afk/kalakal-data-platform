@@ -84,7 +84,8 @@ services:
                         '00_ingestion_migration.sql',
                         '01_warehouse_ddl.sql',
                         '04_serving_layer.sql',
-                        '07_pipeline_audit.sql'
+                        '07_pipeline_audit.sql',
+                        '09_warehouse_state.sql'
                     ]:
                         print(f'Executing {filename}', flush=True)
                         cur.execute(
