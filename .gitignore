@@ -13,3 +13,13 @@ __pycache__/
 # OS / Editor junk
 .DS_Store
 .vscode/
+
+# Local deployment test configuration
+.env.fresh-test
+logs-fresh-test/
+# Additional secret and backup protection
+.env.*
+!.env.example
+*.mv.db
+*.trace.db
+*.bak

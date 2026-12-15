@@ -7,7 +7,8 @@ CREATE TABLE IF NOT EXISTS raw.file_manifest (
     rows_loaded INT NOT NULL,
     rows_quarantined INT NOT NULL,
     status TEXT NOT NULL,
-    loaded_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    loaded_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    parser_version INTEGER NOT NULL DEFAULT 1
 );
 
 CREATE TABLE IF NOT EXISTS raw.quarantine (
