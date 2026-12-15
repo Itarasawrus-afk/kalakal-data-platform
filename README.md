@@ -1,217 +1,94 @@
-
 # Kalakal Retail Data Platform
 
-A containerized retail data warehouse and business intelligence platform
-using Apache Airflow 3.4.0 (LocalExecutor), PostgreSQL 16.4, and
-Metabase v0.50.25.
+Containerized retail analytics using Apache Airflow 3.4.0 (LocalExecutor), PostgreSQL 16.4 and Metabase v0.50.25.
 
-## Prerequisites
+## Quick start (four commands)
 
-- Docker Desktop with Docker Compose v2+
-- Git
-- At least 8 GB RAM recommended for Docker
-- Sufficient disk space for landing data and warehouse storage
-- Official Kalakal source data and delivery manifests
-
-## Quick Start
-
-Run the following commands from the repository root using PowerShell.
-
-1. Create the local environment configuration if it does not exist:
-
-   ```powershell
-   if (!(Test-Path .env)) { Copy-Item .env.example .env }
-   ```
-
-2. Place the official source files and manifest in `data/landing/`,
-   preserving the supplied directory structure.
-
-3. Start the platform:
-
-   ```powershell
-   docker compose up -d --build
-   ```
-
-4. Verify service status:
-
-   ```powershell
-   docker compose ps -a
-   ```
-
-5. Check Airflow DAG imports:
-
-   ```powershell
-   docker compose exec -T airflow-scheduler airflow dags list-import-errors
-   ```
-
-6. Open Airflow at http://localhost:8080 and Metabase at
-   http://localhost:3000.
-
-Local demonstration credentials are defined in `.env.example`.
-Actual environment configuration must remain in the untracked `.env` file.
-
-## Automated Initialization
-
-The platform initializes its components in dependency order.
-
-### PostgreSQL
-
-The first-boot scripts in `init-db/` create the database schemas,
-read-only BI role, raw tables, and staging tables.
-
-### Airflow Initialization
-
-The `airflow-init` service initializes the Airflow metadata database
-and executes the following canonical warehouse SQL scripts:
-
-- `sql/00_ingestion_migration.sql`
-- `sql/01_warehouse_ddl.sql`
-- `sql/04_serving_layer.sql`
-- `sql/07_pipeline_audit.sql`
-
-Warehouse and serving definitions are maintained in `sql/` to avoid
-duplicate initialization scripts.
-
-### Metabase Initialization
-
-The `metabase-bootstrap` service automatically:
-
-- Initializes the Metabase administrator account when required.
-- Configures the PostgreSQL serving-layer connection.
-- Uses the read-only `bi_reader` database role.
-- Restores the exported dashboard and saved analytical questions.
-- Validates existing dashboard objects to avoid duplicate restoration.
-
-## Data Pipeline
-
-The platform separates source ingestion, staging, dimensional modeling,
-fact loading, data quality, and business intelligence serving.
-
-Source files are tracked using SHA-256 checksums and parser versions.
-Previously processed unchanged files can be skipped, while changed
-files can be reprocessed.
-
-The existing historical backfill DAG is
-`kalakal_release1_backfill`.
-
-The existing manual daily DAG is
-`kalakal_task4_daily_pipeline`.
-
-The master orchestration DAG is
-`kalakal_retail_pipeline`.
-
-During integration, these DAGs must remain paused unless explicitly
-required for a controlled execution.
-
-The final manifest-driven orchestration, historical correction recovery,
-and Release 2 execution instructions will be documented after
-integration and runtime validation.
-
-## Warehouse and Data Quality
-
-The warehouse implements conformed dimensions, slowly changing
-dimensions, and four fact tables:
-
-- POS sales
-- Online sales
-- Order fulfillment
-- Inventory snapshots
-
-Data quality validation covers ingestion reconciliation, duplicate
-fact grains, monetary reconciliation, inventory quantities,
-foreign keys, and slowly changing dimension consistency.
-
-Persistent pipeline audit tables support run-level, task-level,
-file-level, and quality-check logging.
-
-The final integration of these audit and recovery modules into
-the official orchestration workflow is in progress.
-
-## Business Intelligence
-
-The Kalakal Retail Intelligence Dashboard includes:
-
-- Net POS Sales
-- Completed Online Sales
-- On-Time Delivery Rate
-- Stockout Rate
-- Six analytical business questions
-- Global date, region, and store-format filters
-- Cross-channel sales comparison
-- Historical versus current store-format analysis
-
-Metabase accesses the serving schema using a read-only database role.
-
-The dashboard export and restoration scripts are located in
-`dashboard/`.
-
-## Validation Evidence
-
-Previously completed local validation includes:
-
-- Release 1 historical ingestion and warehouse loading.
-- Source row reconciliation.
-- Forty warehouse quality checks.
-- Dashboard export and restoration.
-- Global dashboard filter validation.
-- Serving-layer query performance benchmarks.
-- Fresh deployment and automatic dashboard restoration tests.
-
-Performance and deployment evidence is available in `tests/`.
-
-These results describe previously tested components. Final integrated
-pipeline execution and Release 2 recovery still require validation.
-
-## Data Persistence
-
-PostgreSQL, Airflow metadata, and Metabase use persistent Docker volumes.
-
-To stop the platform without deleting stored data:
+Prerequisites: Docker Desktop with Compose v2, Git, official source deliveries, sufficient disk space and preferably at least 8 GB allocated RAM. Run from the repository root in PowerShell.
 
 ```powershell
-docker compose stop
+if (!(Test-Path .env)) { Copy-Item .env.example .env }
+docker compose up -d --build
+docker compose ps -a
+docker compose exec -T airflow-scheduler airflow dags list-import-errors
 ```
 
-To resume:
+Place Release 1 files under `data/landing/` before starting ingestion, preserving their relative paths. Preserve its MANIFEST.csv as MANIFEST_RELEASE1.csv. Open Airflow at http://localhost:8080 and Metabase at http://localhost:3000. Use the local credentials configured in .env.
 
-```powershell
-docker compose up -d
+First boot initializes raw/staging schemas and the read-only BI role. airflow-init applies SQL scripts 00_ingestion_migration, 01_warehouse_ddl, 04_serving_layer, 07_pipeline_audit and 09_warehouse_state. metabase-bootstrap configures the serving connection and restores the dashboard automatically.
+
+## Official pipeline
+
+Use **kalakal_delivery_pipeline** only; keep legacy backfill, daily, master and parser-test DAGs paused. The official DAG is scheduled at 02:00 Asia/Manila with catchup disabled and one active run. It is initially paused. Unpausing may start a scheduled run; inspect active runs before triggering another.
+
+In Airflow Admin > Variables, set kalakal_manifest_names to the JSON array:
+
+```json
+["MANIFEST_RELEASE1.csv"]
 ```
 
-Do not execute `docker compose down -v` unless permanent deletion
-of the local database volumes is intended.
+Unpause the official DAG and trigger with configuration `{}` for full delivery processing. Wait for success. A fresh warehouse requires a full initial load. Do not use initialize_baseline on an empty warehouse.
 
-## Troubleshooting
+## Release 2 delivery (no implementation changes)
 
-- Airflow: http://localhost:8080
-- Metabase: http://localhost:3000
-- Warehouse host port: 5433 by default
-- Internal warehouse address: postgres-dw:5432
-- Airflow warehouse connection ID: kalakal_dw
+Extract Release 2 separately. Read its release notes and verify all declared file sizes and SHA-256 hashes. Back up overlapping Release 1 files outside the landing directory. Copy the declared Release 2 files into the same relative landing paths, replacing corrected files. Preserve its manifest as MANIFEST_RELEASE2.csv without overwriting the Release 1 manifest.
 
-Inspect service logs using:
+Change the Airflow variable to:
 
-```powershell
-docker compose logs --tail=100 airflow-scheduler postgres-dw
+```json
+["MANIFEST_RELEASE1.csv", "MANIFEST_RELEASE2.csv"]
 ```
 
-Inspect failed task logs through the Airflow interface.
+Later manifests take precedence for overlapping paths. Trigger the same DAG with `{}`. No source-code changes are required.
 
-## Repository Layout
+For the required historical rerun, trigger with:
 
-- `dags/`: Airflow orchestration and reusable ETL modules
-- `sql/`: Canonical warehouse, quality, audit, and serving SQL
-- `init-db/`: First-boot PostgreSQL initialization
-- `dashboard/`: Dashboard export, restoration, and bootstrap
-- `tests/`: Validation scripts and execution evidence
-- `docs/`: Design and contribution documentation
-- `docker/`: Container build configuration
-- `data/landing/`: Local source data excluded from version control
+```json
+{"business_date":"2026-10-03"}
+```
 
-## Submission and Security
+The date selects matching manifest entries; a changed delivery triggers a full transactional warehouse rebuild from accumulated staging. Unchanged files are skipped by checksum and parser version. The warehouse fingerprint and dirty flag track whether rebuilding is needed.
 
-Do not commit source datasets, actual environment files, database
-backups, active authentication tokens, or personal credentials.
+## Failure and recovery
 
-Final execution evidence and contribution statements must accurately
-reflect the completed and verified implementation.
+Manifest validation checks file sizes and SHA-256 before ingestion. To demonstrate failure safely, use a separate test manifest with an intentionally incorrect checksum for a selected date, passing its filename in the run configuration's manifest_names array. Never corrupt the official source files. Inspect the failed task and audit records, then trigger the same date using the valid configured manifests.
+
+Raw/staging ingestion commits in batches; warehouse reset, dimensions, facts, blocking quality checks, serving refresh and warehouse state update commit together. A warehouse failure rolls back that transaction; previously committed staging remains available for recovery. Persistent audit tables record runs, steps, files and quality checks.
+
+## Warehouse and BI
+
+Four fact tables cover POS sales, online sales, fulfillment and inventory snapshots. Conformed dimensions and SCD Type 2 history support as-of joins. Five materialized aggregates and a channel-comparison view serve Metabase through bi_reader, with no direct warehouse access. The dashboard includes four KPIs, six analytical questions, and global date, region and store-format filters. Cross-channel merchandise sales use a common date/region/format grain; historical versus current store format uses the store business key.
+
+## Validated results
+
+| Metric | Release 1 | Combined Release 2 |
+|---|---:|---:|
+| Manifest files | 2,894 | 3,026 |
+| Input rows | 17,114,695 | 18,072,724 |
+| Loaded rows | 17,043,428 | 17,997,788 |
+| Quarantined rows | 71,267 | 74,936 |
+| Reconciliation difference | 0 | 0 |
+
+Release 2 processed 132 new and five corrected files, skipped 2,889 unchanged files, and passed 40/40 warehouse checks. October 3 POS lines increased from 17,403 to 17,945 and net sales from PHP 2,012,587.25 to PHP 2,076,971.50. October 17 distinct online orders increased from 197 to 951. The subsequent October 3 rerun skipped all four files and preserved these totals without rebuilding.
+
+Release 2 dashboard KPIs: net POS sales PHP 1,159,471,797.28; completed online sales PHP 176,364,420.48; on-time delivery 97.23%; stockout 0.15%.
+
+All 16 Release 2 SQL benchmarks passed the three-second target; maximum measured PostgreSQL client time was 141.742 ms. Compact aggregates and indexes avoid scanning the full fact tables for dashboard queries. These are individual query measurements, not simultaneous browser rendering times. Evidence is in tests/. Fresh deployment and dashboard restoration were tested separately on an empty warehouse; a second full historical load on that isolated deployment was not performed.
+
+The pre-release2-validated tag identifies the implementation used for both releases. Subsequent documentation/evidence commits do not change the executable pipeline.
+
+## Repository layout and operations
+
+- dags/: orchestration and ETL
+- sql/: canonical warehouse, quality, serving and audit SQL
+- init-db/: first-boot database setup
+- dashboard/: export, restore and bootstrap
+- tests/: validation scripts and evidence
+- docs/: design and contributions
+- data/landing/: local data, excluded from Git
+
+Stop and resume using Docker Desktop or Compose without deleting volumes. Do not remove volumes unless permanent data loss is intended. Inspect Airflow task logs and Docker service logs when troubleshooting. Warehouse host port is 5433; internal address is postgres-dw:5432.
+
+## Security and submission
+
+This is a local academic demonstration, not a production-hardened deployment. Fixed demonstration credentials and JWT secret must be replaced and access restricted before any production or public deployment. Keep actual .env files, source datasets, database backups and private credentials out of Git and the submission archive. Preserve dashboard export and restoration scripts.
