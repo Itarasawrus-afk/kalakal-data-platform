@@ -3,7 +3,7 @@ from datetime import timedelta
 
 import pendulum
 
-from airflow.sdk import dag, task, get_current_context
+from airflow.sdk import dag, task, get_current_context, Variable
 
 from etl.delivery_pipeline import run_delivery_pipeline
 
@@ -49,10 +49,13 @@ def kalakal_delivery_pipeline():
         dag_run = context["dag_run"]
         conf = dag_run.conf or {}
 
-        manifest_names = conf.get(
-            "manifest_names",
-            ["MANIFEST.csv"],
-        )
+        manifest_names = conf.get("manifest_names")
+        if manifest_names is None:
+            manifest_names = Variable.get(
+                "kalakal_manifest_names",
+                default=["MANIFEST.csv"],
+                deserialize_json=True,
+            )
 
         if isinstance(manifest_names, str):
             manifest_names = [manifest_names]
