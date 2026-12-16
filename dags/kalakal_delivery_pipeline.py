@@ -1,5 +1,9 @@
 
 from datetime import timedelta
+import logging
+import os
+import json
+from urllib.request import Request, urlopen
 
 import pendulum
 
@@ -9,6 +13,22 @@ from etl.delivery_pipeline import run_delivery_pipeline
 
 
 MANILA = "Asia/Manila"
+
+
+def notify_failure(context):
+    ti = context["ti"]
+    message = f"Kalakal task failed: {ti.dag_id}/{ti.task_id}, run {ti.run_id}"
+    logging.getLogger(__name__).error(message)
+    webhook = os.environ.get("KALAKAL_FAILURE_WEBHOOK_URL")
+    if webhook:
+        try:
+            request = Request(webhook, data=json.dumps({"text": message}).encode(),
+                              headers={"Content-Type": "application/json"}, method="POST")
+            with urlopen(request, timeout=10) as response:
+                response.read()
+        except Exception:
+            logging.getLogger(__name__).error("Failure notification delivery failed")
+
 
 
 @dag(
@@ -28,7 +48,9 @@ MANILA = "Asia/Manila"
     is_paused_upon_creation=True,
     default_args={
         "owner": "kalakal_team",
-        "retries": 0,
+        "retries": 2,
+        "retry_delay": timedelta(minutes=2),
+        "on_failure_callback": notify_failure,
     },
     tags=[
         "kalakal",
@@ -81,6 +103,11 @@ def kalakal_delivery_pipeline():
             f"kalakal_delivery_pipeline__"
             f"{dag_run.run_id}"
         )
+
+        # Keep each retry audit distinct; do not overwrite committed file counts.
+        attempt = context["ti"].try_number
+        if attempt > 1:
+            run_id += f"__attempt_{attempt}"
 
         return run_delivery_pipeline(
             run_id=run_id,
