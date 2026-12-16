@@ -1,0 +1,100 @@
+﻿airflow-scheduler-1  | 2026-12-16T05:50:01.658009Z [info     ] [PASS] dim_store_overlapping_intervals | Expected: 0 | Actual: 0 | Difference: 0 [task.stdout]
+airflow-scheduler-1  | 2026-12-16T05:50:01.681935Z [info     ] [PASS] dim_store_invalid_current_end_date | Expected: 0 | Actual: 0 | Difference: 0 [task.stdout]
+airflow-scheduler-1  | 2026-12-16T05:50:01.711614Z [info     ] [PASS] dim_product_invalid_current_versions | Expected: 0 | Actual: 0 | Difference: 0 [task.stdout]
+airflow-scheduler-1  | 2026-12-16T05:50:01.734498Z [info     ] [PASS] dim_product_invalid_intervals | Expected: 0 | Actual: 0 | Difference: 0 [task.stdout]
+airflow-scheduler-1  | 2026-12-16T05:50:01.767752Z [info     ] [PASS] dim_product_overlapping_intervals | Expected: 0 | Actual: 0 | Difference: 0 [task.stdout]
+airflow-scheduler-1  | 2026-12-16T05:50:01.812617Z [info     ] [PASS] dim_product_invalid_current_end_date | Expected: 0 | Actual: 0 | Difference: 0 [task.stdout]
+airflow-scheduler-1  | 2026-12-16T05:50:05.267078Z [info     ] [PASS] dim_customer_invalid_current_versions | Expected: 0 | Actual: 0 | Difference: 0 [task.stdout]
+airflow-scheduler-1  | 127.0.0.1 - - [16/Dec/2026 05:50:05] "GET /health HTTP/1.1" 200 -
+airflow-scheduler-1  | 2026-12-16T05:50:05.730108Z [info     ] [PASS] dim_customer_invalid_intervals | Expected: 0 | Actual: 0 | Difference: 0 [task.stdout]
+airflow-scheduler-1  | 2026-12-16T05:50:06.015290Z [info     ] [PASS] dim_customer_overlapping_intervals | Expected: 0 | Actual: 0 | Difference: 0 [task.stdout]
+airflow-scheduler-1  | 2026-12-16T05:50:06.113891Z [info     ] [PASS] dim_customer_invalid_current_end_date | Expected: 0 | Actual: 0 | Difference: 0 [task.stdout]
+airflow-scheduler-1  | 2026-12-16T05:50:06.123714Z [info     ] [PASS] dim_date_unknown_member | Expected: 1 | Actual: 1 | Difference: 0 [task.stdout]
+airflow-scheduler-1  | 2026-12-16T05:50:06.126203Z [info     ] [PASS] dim_store_unknown_member | Expected: 1 | Actual: 1 | Difference: 0 [task.stdout]
+airflow-scheduler-1  | 2026-12-16T05:50:06.130099Z [info     ] [PASS] dim_product_unknown_member | Expected: 1 | Actual: 1 | Difference: 0 [task.stdout]
+airflow-scheduler-1  | 2026-12-16T05:50:06.133751Z [info     ] [PASS] dim_customer_unknown_member | Expected: 1 | Actual: 1 | Difference: 0 [task.stdout]
+airflow-scheduler-1  | 2026-12-16T05:50:06.138844Z [info     ] [PASS] dim_payment_method_unknown_member | Expected: 1 | Actual: 1 | Difference: 0 [task.stdout]
+airflow-scheduler-1  | 2026-12-16T05:50:06.143893Z [info     ] [PASS] dim_rider_unknown_member | Expected: 1 | Actual: 1 | Difference: 0 [task.stdout]
+airflow-scheduler-1  | 2026-12-16T05:50:06.150100Z [info     ] [PASS] dim_promotion_unknown_member | Expected: 1 | Actual: 1 | Difference: 0 [task.stdout]
+airflow-scheduler-1  | 2026-12-16T05:50:06.152312Z [info     ]                                [task.stdout]
+airflow-scheduler-1  | 2026-12-16T05:50:06.154636Z [info     ] QUALITY CHECK SUMMARY          [task.stdout]
+airflow-scheduler-1  | 2026-12-16T05:50:06.159123Z [info     ] Total checks: 40               [task.stdout]
+airflow-scheduler-1  | 2026-12-16T05:50:06.160691Z [info     ] Passed: 40                     [task.stdout]
+airflow-scheduler-1  | 2026-12-16T05:50:06.162390Z [info     ] Blocking failures: 0           [task.stdout]
+airflow-scheduler-1  | 2026-12-16T05:50:06.357850Z [info     ] [AUDIT] Recorded 40 quality results [task.stdout]
+airflow-scheduler-1  | 2026-12-16T05:50:06.399091Z [info     ] SUCCESS: warehouse_processing  [task.stdout]
+airflow-scheduler-1  | 2026-12-16T05:50:06.558484Z [info     ] START: verify_final_state      [task.stdout]
+airflow-scheduler-1  | 2026-12-16T05:50:06.672698Z [info     ] FINAL PIPELINE SUMMARY         [task.stdout]
+airflow-scheduler-1  | 2026-12-16T05:50:06.677276Z [info     ] {                              [task.stdout]
+airflow-scheduler-1  | 2026-12-16T05:50:06.679543Z [info     ]   "files_declared": 4,         [task.stdout]
+airflow-scheduler-1  | 2026-12-16T05:50:06.698993Z [info     ]   "files_new": 0,              [task.stdout]
+airflow-scheduler-1  | 2026-12-16T05:50:06.701905Z [info     ]   "files_corrected": 0,        [task.stdout]
+airflow-scheduler-1  | 2026-12-16T05:50:06.711572Z [info     ]   "files_parser_updated": 0,   [task.stdout]
+airflow-scheduler-1  | 2026-12-16T05:50:06.712692Z [info     ]   "files_skipped": 4,          [task.stdout]
+airflow-scheduler-1  | 2026-12-16T05:50:06.714932Z [info     ]   "rows_in": 0,                [task.stdout]
+airflow-scheduler-1  | 2026-12-16T05:50:06.724314Z [info     ]   "rows_loaded": 0,            [task.stdout]
+airflow-scheduler-1  | 2026-12-16T05:50:06.726168Z [info     ]   "rows_quarantined": 0,       [task.stdout]
+airflow-scheduler-1  | 2026-12-16T05:50:06.727894Z [info     ]   "warehouse_action": "UNCHANGED", [task.stdout]
+airflow-scheduler-1  | 2026-12-16T05:50:06.728987Z [info     ]   "quality_checks": 40,        [task.stdout]
+airflow-scheduler-1  | 2026-12-16T05:50:06.732668Z [info     ]   "quality_passed": 40,        [task.stdout]
+airflow-scheduler-1  | 2026-12-16T05:50:06.734225Z [info     ]   "warehouse_state": {         [task.stdout]
+airflow-scheduler-1  | 2026-12-16T05:50:06.736673Z [info     ]     "current_fingerprint": "4d3e3dae07c5dcf410d7588b93eb364d7bab0cf91d596b3136b5694e636fa8a4", [task.stdout]
+airflow-scheduler-1  | 2026-12-16T05:50:06.741225Z [info     ]     "warehouse_fingerprint": "4d3e3dae07c5dcf410d7588b93eb364d7bab0cf91d596b3136b5694e636fa8a4", [task.stdout]
+airflow-scheduler-1  | 2026-12-16T05:50:06.742275Z [info     ]     "needs_rebuild": false,    [task.stdout]
+airflow-scheduler-1  | 2026-12-16T05:50:06.743778Z [info     ]     "last_successful_run_id": "kalakal_delivery_pipeline__manual__2026-12-15T11:18:38.600471+00:00" [task.stdout]
+airflow-scheduler-1  | 2026-12-16T05:50:06.745560Z [info     ]   }                            [task.stdout]
+airflow-scheduler-1  | 2026-12-16T05:50:06.746887Z [info     ] }                              [task.stdout]
+airflow-scheduler-1  | 2026-12-16T05:50:06.762408Z [info     ] SUCCESS: verify_final_state    [task.stdout]
+airflow-scheduler-1  | 2026-12-16T05:50:06.806922Z [info     ] [AUDIT] Run finished: kalakal_delivery_pipeline__manual__2026-12-16T05:28:27.714202+00:00 | SUCCESS [task.stdout]
+airflow-scheduler-1  | 2026-12-16 05:50:06.888620+00:00 [info     ] Done. Returned value was: {'files_declared': 4, 'files_new': 0, 'files_corrected': 0, 'files_parser_updated': 0, 'files_skipped': 4, 'rows_in': 0, 'rows_loaded': 0, 'rows_quarantined': 0, 'warehouse_action': 'UNCHANGED', 'quality_checks': 40, 'quality_passed': 40, 'warehouse_state': {'current_fingerprint': '4d3e3dae07c5dcf410d7588b93eb364d7bab0cf91d596b3136b5694e636fa8a4', 'warehouse_fingerprint': '4d3e3dae07c5dcf410d7588b93eb364d7bab0cf91d596b3136b5694e636fa8a4', 'needs_rebuild': False, 'last_successful_run_id': 'kalakal_delivery_pipeline__manual__2026-12-15T11:18:38.600471+00:00'}} [airflow.task.operators.airflow.providers.standard.decorators.python._PythonDecoratedOperator] dag_id=kalakal_delivery_pipeline loc=python.py:233 map_index=-1 run_id=manual__2026-12-16T05:28:27.714202+00:00 task_id=process_delivery ti_id=01a27d52-cccf-77e6-849e-fad80d39f899 try_number=1
+airflow-scheduler-1  | 2026-12-16 05:50:06.920992+00:00 [info     ] ::group::Post Execute          [task] dag_id=kalakal_delivery_pipeline loc=task_runner.py:1674 map_index=-1 run_id=manual__2026-12-16T05:28:27.714202+00:00 task_id=process_delivery ti_id=01a27d52-cccf-77e6-849e-fad80d39f899 try_number=1
+airflow-scheduler-1  | 2026-12-16 05:50:06.942069+00:00 [info     ] Pushing xcom                   [task] dag_id=kalakal_delivery_pipeline loc=task_runner.py:2448 map_index=-1 run_id=manual__2026-12-16T05:28:27.714202+00:00 task_id=process_delivery ti="RuntimeTaskInstance(id=UUID('01a27d52-cccf-77e6-849e-fad80d39f899'), task_id='process_delivery', dag_id='kalakal_delivery_pipeline', run_id='manual__2026-12-16T05:28:27.714202+00:00', try_number=1, dag_version_id=UUID('01a27d4c-99fc-7fe0-830e-dd8b90a52f74'), map_index=-1, region_id=UUID('00000000-0000-0000-0000-000000000000'), region_index=-1, hostname='b2b96a040526', context_carrier={'traceparent': '00-9bc025a129bbd0e4b170a6271e8c3c25-4412e1539066274f-00'}, queue='default', task=<Task(_PythonDecoratedOperator): process_delivery>, bundle_instance=LocalDagBundle(name=dags-folder), max_tries=2, start_date=datetime.datetime(2026, 12, 16, 5, 45, 27, 752990, tzinfo=datetime.timezone.utc), end_date=None, state=<TaskInstanceState.RUNNING: 'running'>, is_mapped=False, rendered_map_index=None, sentry_integration='')" ti_id=01a27d52-cccf-77e6-849e-fad80d39f899 try_number=1
+airflow-scheduler-1  | 2026-12-16 05:50:07.973142+00:00 [info     ] ::endgroup::                   [task] dag_id=kalakal_delivery_pipeline loc=task_runner.py:2547 map_index=-1 run_id=manual__2026-12-16T05:28:27.714202+00:00 task_id=process_delivery ti_id=01a27d52-cccf-77e6-849e-fad80d39f899 try_number=1
+airflow-scheduler-1  | 2026-12-16T05:50:08.037562Z [info     ] Workload finished              [supervisor] duration=281.0534942920001 exit_code=0 final_state=success loc=supervisor.py:3206 workload_id=01a27d52-cccf-77e6-849e-fad80d39f899 workload_type=ExecuteTask
+airflow-scheduler-1  | 2026-12-16T05:50:08.805166Z [info     ] 1 tasks up for execution:
+airflow-scheduler-1  | 	<TaskInstance: kalakal_delivery_pipeline.verify_delivery manual__2026-12-16T05:28:27.714202+00:00 [scheduled] ti_id=01a27d52-ccd0-71a6-b25c-cc2549be2349> [airflow.jobs.scheduler_job_runner.SchedulerJobRunner] loc=scheduler_job_runner.py:824
+airflow-scheduler-1  | 2026-12-16T05:50:08.820637Z [info     ] DAG kalakal_delivery_pipeline has 0/1 running and queued tasks [airflow.jobs.scheduler_job_runner.SchedulerJobRunner] loc=scheduler_job_runner.py:927
+airflow-scheduler-1  | 2026-12-16T05:50:08.822487Z [info     ] Setting the following tasks to queued state (scheduler job_id=14):
+airflow-scheduler-1  | 	<TaskInstance: kalakal_delivery_pipeline.verify_delivery manual__2026-12-16T05:28:27.714202+00:00 [scheduled] ti_id=01a27d52-ccd0-71a6-b25c-cc2549be2349> (id=01a27d52-ccd0-71a6-b25c-cc2549be2349, try_number=1) [airflow.jobs.scheduler_job_runner.SchedulerJobRunner] loc=scheduler_job_runner.py:1158
+airflow-scheduler-1  | 2026-12-16T05:50:08.834117Z [info     ] Trying to enqueue tasks: [<TaskInstance: kalakal_delivery_pipeline.verify_delivery manual__2026-12-16T05:28:27.714202+00:00 [scheduled] ti_id=01a27d52-ccd0-71a6-b25c-cc2549be2349>] for executor: LocalExecutor(parallelism=32) [airflow.jobs.scheduler_job_runner.SchedulerJobRunner] loc=scheduler_job_runner.py:1346
+airflow-scheduler-1  | 2026-12-16T05:50:08.904306Z [info     ] Received executor event with state success for task instance 01a27d52-cccf-77e6-849e-fad80d39f899 (coordinates=TaskInstanceKey(dag_id='kalakal_delivery_pipeline', task_id='process_delivery', run_id='manual__2026-12-16T05:28:27.714202+00:00', try_number=1, map_index=-1)) [airflow.jobs.scheduler_job_runner.SchedulerJobRunner] loc=scheduler_job_runner.py:1521
+airflow-scheduler-1  | 2026-12-16T05:50:08.935539Z [info     ] TaskInstance Finished: dag_id=kalakal_delivery_pipeline, task_id=process_delivery, run_id=manual__2026-12-16T05:28:27.714202+00:00, map_index=-1, ti_id=01a27d52-cccf-77e6-849e-fad80d39f899, run_start_date=2026-12-16 05:45:27.570123+00:00, run_end_date=2026-12-16 05:50:07.714569+00:00, run_duration=280.144446, state=success, executor=LocalExecutor(parallelism=32), executor_state=success, try_number=1, max_tries=2, pool=default_pool, queue=default, priority_weight=2, operator=_PythonDecoratedOperator, queued_dttm=2026-12-16 05:45:26.618623+00:00, scheduled_dttm=2026-12-16 05:45:26.571808+00:00,queued_by_job_id=14, pid=468 [airflow.jobs.scheduler_job_runner.SchedulerJobRunner] loc=scheduler_job_runner.py:1636
+airflow-scheduler-1  | 2026-12-16T05:50:09.903871Z [info     ] Using public CAs from the system trust store [airflow.sdk.api.client] loc=client.py:1257
+airflow-scheduler-1  | 2026-12-16T05:50:10.022689Z [info     ] Secrets backends loaded for worker [supervisor] backend_classes=['EnvironmentVariablesBackend', 'MetastoreBackend'] count=2 loc=supervisor.py:3187
+airflow-scheduler-1  | 2026-12-16T05:50:10.627911Z [warning  ] This process (pid=66) is multi-threaded, use of fork() may lead to deadlocks in the child. [py.warnings] category=DeprecationWarning filename=/home/airflow/.local/lib/python3.13/site-packages/airflow/sdk/execution_time/supervisor.py lineno=966
+airflow-scheduler-1  | 2026-12-16 05:50:11.222628+00:00 [info     ] ::group::Pre Execute           [task] loc=task_runner.py:2580
+airflow-scheduler-1  | 2026-12-16 05:50:11.519667+00:00 [info     ] DAG bundles loaded: dags-folder [airflow.dag_processing.bundles.manager.DagBundlesManager] dag_id=kalakal_delivery_pipeline loc=manager.py:344 map_index=-1 run_id=manual__2026-12-16T05:28:27.714202+00:00 task_id=verify_delivery ti_id=01a27d52-ccd0-71a6-b25c-cc2549be2349 try_number=1
+airflow-scheduler-1  | 2026-12-16 05:50:11.533385+00:00 [info     ] Filling up the DagBag from /opt/airflow/dags/kalakal_delivery_pipeline.py [airflow.dag_processing.dagbag.BundleDagBag] dag_id=kalakal_delivery_pipeline loc=dagbag.py:583 map_index=-1 run_id=manual__2026-12-16T05:28:27.714202+00:00 task_id=verify_delivery ti_id=01a27d52-ccd0-71a6-b25c-cc2549be2349 try_number=1
+airflow-scheduler-1  | 2026-12-16 05:50:12.419907+00:00 [info     ] Worker startup parse complete  [task] bundle_name=dags-folder bundle_prepare_ms=13 bundle_version=None dag_file=kalakal_delivery_pipeline.py dag_file_parse_ms=888 dag_id=kalakal_delivery_pipeline loc=task_runner.py:1206 map_index=-1 run_id=manual__2026-12-16T05:28:27.714202+00:00 task_id=verify_delivery ti_id=01a27d52-ccd0-71a6-b25c-cc2549be2349 try_number=1
+airflow-scheduler-1  | 2026-12-16 05:50:12.760645+00:00 [info     ] ::endgroup::                   [task] dag_id=kalakal_delivery_pipeline loc=task_runner.py:2400 map_index=-1 run_id=manual__2026-12-16T05:28:27.714202+00:00 task_id=verify_delivery ti_id=01a27d52-ccd0-71a6-b25c-cc2549be2349 try_number=1
+airflow-scheduler-1  | 2026-12-16T05:50:12.845852Z [info     ] {                              [task.stdout]
+airflow-scheduler-1  | 2026-12-16T05:50:12.848320Z [info     ]   "rows_in": 0,                [task.stdout]
+airflow-scheduler-1  | 2026-12-16T05:50:12.849980Z [info     ]   "files_new": 0,              [task.stdout]
+airflow-scheduler-1  | 2026-12-16T05:50:12.851715Z [info     ]   "rows_loaded": 0,            [task.stdout]
+airflow-scheduler-1  | 2026-12-16T05:50:12.853369Z [info     ]   "files_skipped": 4,          [task.stdout]
+airflow-scheduler-1  | 2026-12-16T05:50:12.855694Z [info     ]   "files_declared": 4,         [task.stdout]
+airflow-scheduler-1  | 2026-12-16T05:50:12.857063Z [info     ]   "quality_checks": 40,        [task.stdout]
+airflow-scheduler-1  | 2026-12-16T05:50:12.858430Z [info     ]   "quality_passed": 40,        [task.stdout]
+airflow-scheduler-1  | 2026-12-16T05:50:12.859612Z [info     ]   "files_corrected": 0,        [task.stdout]
+airflow-scheduler-1  | 2026-12-16T05:50:12.860545Z [info     ]   "warehouse_state": {         [task.stdout]
+airflow-scheduler-1  | 2026-12-16T05:50:12.861572Z [info     ]     "needs_rebuild": false,    [task.stdout]
+airflow-scheduler-1  | 2026-12-16T05:50:12.862680Z [info     ]     "current_fingerprint": "4d3e3dae07c5dcf410d7588b93eb364d7bab0cf91d596b3136b5694e636fa8a4", [task.stdout]
+airflow-scheduler-1  | 2026-12-16T05:50:12.863972Z [info     ]     "warehouse_fingerprint": "4d3e3dae07c5dcf410d7588b93eb364d7bab0cf91d596b3136b5694e636fa8a4", [task.stdout]
+airflow-scheduler-1  | 2026-12-16T05:50:12.865082Z [info     ]     "last_successful_run_id": "kalakal_delivery_pipeline__manual__2026-12-15T11:18:38.600471+00:00" [task.stdout]
+airflow-scheduler-1  | 2026-12-16T05:50:12.869017Z [info     ]   },                           [task.stdout]
+airflow-scheduler-1  | 2026-12-16T05:50:12.870361Z [info     ]   "rows_quarantined": 0,       [task.stdout]
+airflow-scheduler-1  | 2026-12-16T05:50:12.871847Z [info     ]   "warehouse_action": "UNCHANGED", [task.stdout]
+airflow-scheduler-1  | 2026-12-16T05:50:12.873870Z [info     ]   "files_parser_updated": 0    [task.stdout]
+airflow-scheduler-1  | 2026-12-16T05:50:12.875228Z [info     ] }                              [task.stdout]
+airflow-scheduler-1  | 2026-12-16 05:50:12.843630+00:00 [info     ] Done. Returned value was: None [airflow.task.operators.airflow.providers.standard.decorators.python._PythonDecoratedOperator] dag_id=kalakal_delivery_pipeline loc=python.py:233 map_index=-1 run_id=manual__2026-12-16T05:28:27.714202+00:00 task_id=verify_delivery ti_id=01a27d52-ccd0-71a6-b25c-cc2549be2349 try_number=1
+airflow-scheduler-1  | 2026-12-16 05:50:12.843859+00:00 [info     ] ::group::Post Execute          [task] dag_id=kalakal_delivery_pipeline loc=task_runner.py:1674 map_index=-1 run_id=manual__2026-12-16T05:28:27.714202+00:00 task_id=verify_delivery ti_id=01a27d52-ccd0-71a6-b25c-cc2549be2349 try_number=1
+airflow-scheduler-1  | 2026-12-16 05:50:12.925796+00:00 [info     ] ::endgroup::                   [task] dag_id=kalakal_delivery_pipeline loc=task_runner.py:2547 map_index=-1 run_id=manual__2026-12-16T05:28:27.714202+00:00 task_id=verify_delivery ti_id=01a27d52-ccd0-71a6-b25c-cc2549be2349 try_number=1
+airflow-scheduler-1  | 2026-12-16T05:50:12.935252Z [info     ] Workload finished              [supervisor] duration=2.960150698999996 exit_code=0 final_state=success loc=supervisor.py:3206 workload_id=01a27d52-ccd0-71a6-b25c-cc2549be2349 workload_type=ExecuteTask
+airflow-scheduler-1  | 2026-12-16T05:50:13.736683Z [info     ] Marking run <DagRun kalakal_delivery_pipeline @ 2026-12-16 05:28:17+00:00: manual__2026-12-16T05:28:27.714202+00:00, state:running, queued_at: 2026-12-16 05:28:27.947623+00:00. run_type: manual> successful [airflow.models.dagrun.DagRun] loc=dagrun.py:1381
+airflow-scheduler-1  | 2026-12-16T05:50:13.747328Z [info     ] DagRun Finished: dag_id=kalakal_delivery_pipeline, logical_date=2026-12-16 05:28:17+00:00, run_id=manual__2026-12-16T05:28:27.714202+00:00, run_start_date=2026-12-16 05:43:27.727543+00:00, run_end_date=2026-12-16 05:50:13.739152+00:00, run_duration=406.011609, state=success, run_type=manual, data_interval_start=2026-12-16 05:28:17+00:00, data_interval_end=2026-12-16 05:28:17+00:00, [airflow.models.dagrun.DagRun] loc=dagrun.py:1449
+airflow-scheduler-1  | 2026-12-16T05:50:13.796670Z [info     ] Received executor event with state success for task instance 01a27d52-ccd0-71a6-b25c-cc2549be2349 (coordinates=TaskInstanceKey(dag_id='kalakal_delivery_pipeline', task_id='verify_delivery', run_id='manual__2026-12-16T05:28:27.714202+00:00', try_number=1, map_index=-1)) [airflow.jobs.scheduler_job_runner.SchedulerJobRunner] loc=scheduler_job_runner.py:1521
+airflow-scheduler-1  | 2026-12-16T05:50:13.815104Z [info     ] TaskInstance Finished: dag_id=kalakal_delivery_pipeline, task_id=verify_delivery, run_id=manual__2026-12-16T05:28:27.714202+00:00, map_index=-1, ti_id=01a27d52-ccd0-71a6-b25c-cc2549be2349, run_start_date=2026-12-16 05:50:10.656380+00:00, run_end_date=2026-12-16 05:50:12.844102+00:00, run_duration=2.187722, state=success, executor=LocalExecutor(parallelism=32), executor_state=success, try_number=1, max_tries=2, pool=default_pool, queue=default, priority_weight=1, operator=_PythonDecoratedOperator, queued_dttm=2026-12-16 05:50:08.824112+00:00, scheduled_dttm=2026-12-16 05:50:08.740911+00:00,queued_by_job_id=14, pid=543 [airflow.jobs.scheduler_job_runner.SchedulerJobRunner] loc=scheduler_job_runner.py:1636
+airflow-scheduler-1  | 127.0.0.1 - - [16/Dec/2026 05:50:35] "GET /health HTTP/1.1" 200 -
+airflow-scheduler-1  | 127.0.0.1 - - [16/Dec/2026 05:51:06] "GET /health HTTP/1.1" 200 -
+airflow-scheduler-1  | 127.0.0.1 - - [16/Dec/2026 05:51:36] "GET /health HTTP/1.1" 200 -
+airflow-scheduler-1  | 127.0.0.1 - - [16/Dec/2026 05:52:07] "GET /health HTTP/1.1" 200 -

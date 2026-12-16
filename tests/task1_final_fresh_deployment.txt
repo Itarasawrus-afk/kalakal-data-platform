@@ -1,0 +1,93 @@
+﻿NAME                                               IMAGE                        COMMAND                  SERVICE                 CREATED         STATUS                     PORTS
+kalakal-fresh-validation-airflow-apiserver-1       kalakal-airflow:3.4.0        "/usr/bin/dumb-init ΓÇª"   airflow-apiserver       5 minutes ago   Up 4 minutes (healthy)     0.0.0.0:8081->8080/tcp, [::]:8081->8080/tcp
+kalakal-fresh-validation-airflow-dag-processor-1   kalakal-airflow:3.4.0        "/usr/bin/dumb-init ΓÇª"   airflow-dag-processor   5 minutes ago   Up 4 minutes (healthy)     8080/tcp
+kalakal-fresh-validation-airflow-init-1            kalakal-airflow:3.4.0        "/bin/bash -c 'set -ΓÇª"   airflow-init            5 minutes ago   Exited (0) 4 minutes ago   
+kalakal-fresh-validation-airflow-scheduler-1       kalakal-airflow:3.4.0        "/usr/bin/dumb-init ΓÇª"   airflow-scheduler       5 minutes ago   Up 4 minutes (healthy)     8080/tcp
+kalakal-fresh-validation-metabase-1                metabase/metabase:v0.50.25   "/app/run_metabase.sh"   metabase                5 minutes ago   Up 5 minutes (healthy)     0.0.0.0:3003->3000/tcp, [::]:3003->3000/tcp
+kalakal-fresh-validation-metabase-bootstrap-1      python:3.12.8-slim           "python -u bootstrapΓÇª"   metabase-bootstrap      5 minutes ago   Exited (0) 2 minutes ago   
+kalakal-fresh-validation-postgres-airflow-1        postgres:16.4                "docker-entrypoint.sΓÇª"   postgres-airflow        5 minutes ago   Up 5 minutes (healthy)     5432/tcp
+kalakal-fresh-validation-postgres-dw-1             postgres:16.4                "docker-entrypoint.sΓÇª"   postgres-dw             5 minutes ago   Up 5 minutes (healthy)     0.0.0.0:5434->5432/tcp, [::]:5434->5432/tcp
+metabase-bootstrap-1  | ============================================================
+airflow-init-1        | 2026-12-16T06:34:07.412381Z [info     ] Performing upgrade to the metadata database [airflow.cli.commands.db_command] loc=db_command.py:134 url=postgresql+psycopg2://airflow:***@postgres-airflow:5432/airflow
+metabase-bootstrap-1  | KALAKAL METABASE BOOTSTRAP
+metabase-bootstrap-1  | ============================================================
+airflow-init-1        | 2026-12-16T06:34:08.713027Z [info     ] Context impl PostgresqlImpl.   [alembic.runtime.migration] loc=migration.py:205
+metabase-bootstrap-1  | Waiting for Metabase...
+metabase-bootstrap-1  | Metabase is healthy.
+airflow-init-1        | 2026-12-16T06:34:08.715246Z [info     ] Will assume transactional DDL. [alembic.runtime.migration] loc=migration.py:208
+airflow-init-1        | 2026-12-16T06:34:15.156199Z [info     ] Context impl PostgresqlImpl.   [alembic.runtime.migration] loc=migration.py:205
+metabase-bootstrap-1  | Metabase administrator created.
+metabase-bootstrap-1  | Read-only warehouse connection created.
+metabase-bootstrap-1  | ============================================================
+airflow-init-1        | 2026-12-16T06:34:15.159211Z [info     ] Will assume transactional DDL. [alembic.runtime.migration] loc=migration.py:208
+airflow-init-1        | 2026-12-16T06:34:15.190101Z [info     ] Creating Airflow database tables from the ORM [airflow.utils.db] loc=db.py:750
+airflow-init-1        | 2026-12-16T06:34:15.191027Z [info     ] Creating global lock context   [airflow.utils.db] loc=db.py:731
+metabase-bootstrap-1  | KALAKAL DASHBOARD RESTORATION
+metabase-bootstrap-1  | ============================================================
+metabase-bootstrap-1  | Target: http://metabase:3000
+airflow-init-1        | 2026-12-16T06:34:15.335317Z [info     ] Pool status: Pool size: 5  Connections in pool: 0 Current Overflow: -3 Current Checked out connections: 2 [airflow.utils.db] loc=db.py:734
+metabase-bootstrap-1  | Target database ID: 2
+metabase-bootstrap-1  | Waiting for database metadata...
+metabase-bootstrap-1  | Resolved 18 field mappings.
+airflow-init-1        | 2026-12-16T06:34:15.335607Z [info     ] Creating metadata              [airflow.utils.db] loc=db.py:736
+airflow-init-1        | 2026-12-16T06:34:16.429875Z [info     ] Getting alembic config         [airflow.utils.db] loc=db.py:739
+airflow-init-1        | 2026-12-16T06:34:16.439360Z [info     ] Stamping migration head        [airflow.utils.db] loc=db.py:742
+metabase-bootstrap-1  | Restored: KPI 01 - Net POS Sales
+airflow-init-1        | 2026-12-16T06:34:16.473002Z [info     ] Context impl PostgresqlImpl.   [alembic.runtime.migration] loc=migration.py:205
+metabase-bootstrap-1  | Restored: KPI 2 ΓÇö Completed Online Sales
+metabase-bootstrap-1  | Restored: KPI 3 ΓÇö On-Time Delivery Rate
+airflow-init-1        | 2026-12-16T06:34:16.473271Z [info     ] Will assume transactional DDL. [alembic.runtime.migration] loc=migration.py:208
+airflow-init-1        | 2026-12-16T06:34:16.944784Z [info     ] Running stamp_revision  -> b4f1a7d2c903 [alembic.runtime.migration] loc=migration.py:611
+airflow-init-1        | 2026-12-16T06:34:16.961694Z [info     ] Airflow database tables created [airflow.utils.db] loc=db.py:745
+airflow-init-1        | 2026-12-16T06:34:16.964976Z [info     ] Context impl PostgresqlImpl.   [alembic.runtime.migration] loc=migration.py:205
+metabase-bootstrap-1  | Restored: KPI 04 - Stockout Rate
+metabase-bootstrap-1  | Restored: Q1. How do net in-store sales change over time?
+metabase-bootstrap-1  | Restored: Q2. Which regions and store formats generate the highest net merchandise sales?
+metabase-bootstrap-1  | Restored: Q3. Which regions have the best on-time delivery performance?
+airflow-init-1        | 2026-12-16T06:34:16.965178Z [info     ] Will assume transactional DDL. [alembic.runtime.migration] loc=migration.py:208
+airflow-init-1        | 2026-12-16T06:34:16.973661Z [info     ] Creating FABDBManager tables from the ORM [airflow.providers.fab.auth_manager.models.db.FABDBManager] loc=db_manager.py:137
+airflow-init-1        | 2026-12-16T06:34:17.263271Z [info     ] Context impl PostgresqlImpl.   [alembic.runtime.migration] loc=migration.py:205
+airflow-init-1        | 2026-12-16T06:34:17.263560Z [info     ] Will assume transactional DDL. [alembic.runtime.migration] loc=migration.py:208
+airflow-init-1        | 2026-12-16T06:34:17.288135Z [info     ] Running stamp_revision  -> 02ca36b0235b [alembic.runtime.migration] loc=migration.py:611
+airflow-init-1        | 2026-12-16T06:34:17.294810Z [info     ] FABDBManager tables have been created from the ORM [airflow.providers.fab.auth_manager.models.db.FABDBManager] loc=db_manager.py:143
+metabase-bootstrap-1  | Restored: Q4. Which regions experience the highest stockout rates?
+airflow-init-1        | 2026-12-16T06:34:17.653603Z [info     ] Database migration done!       [airflow.cli.commands.db_command] loc=db_command.py:152
+airflow-init-1        | Executing 00_ingestion_migration.sql
+metabase-bootstrap-1  | Restored: Q5. How do in-store and completed online merchandise sales compare over time?
+metabase-bootstrap-1  | Restored: Q6. How does sales performance differ when classified by historical versus current store formats?
+metabase-bootstrap-1  | 
+metabase-bootstrap-1  | RESTORATION VALIDATION
+metabase-bootstrap-1  | Saved questions: 10/10 [PASS]
+metabase-bootstrap-1  | Dashboard cards: 13/13 [PASS]
+airflow-init-1        | Executing 01_warehouse_ddl.sql
+airflow-init-1        | Executing 04_serving_layer.sql
+airflow-init-1        | Executing 07_pipeline_audit.sql
+airflow-init-1        | Executing 09_warehouse_state.sql
+airflow-init-1        | Warehouse initialization completed.
+metabase-bootstrap-1  | Global filters: 3/3 [PASS]
+metabase-bootstrap-1  | Filter connections: 30/30 [PASS]
+metabase-bootstrap-1  | 
+metabase-bootstrap-1  | RESTORATION SUCCESSFUL
+metabase-bootstrap-1  | http://metabase:3000/dashboard/2
+metabase-bootstrap-1  | 
+metabase-bootstrap-1  | DASHBOARD VALIDATION
+metabase-bootstrap-1  | Saved questions: 10/10 [PASS]
+metabase-bootstrap-1  | Dashboard cards: 13/13 [PASS]
+metabase-bootstrap-1  | Global filters: 3/3 [PASS]
+metabase-bootstrap-1  | Filter connections: 30/30 [PASS]
+metabase-bootstrap-1  | 
+metabase-bootstrap-1  | BOOTSTRAP SUCCESSFUL
+metabase-bootstrap-1  | http://metabase:3000/dashboard/2
+DRIVER    VOLUME NAME
+local     kalakal-data-platform_airflow-db-volume
+local     kalakal-data-platform_dw-db-volume
+local     kalakal-data-platform_metabase-data
+local     kalakal-fresh-validation_airflow-db-volume
+local     kalakal-fresh-validation_dw-db-volume
+local     kalakal-fresh-validation_metabase-data
+No broken requirements found.
+ serving_access | serving_read | warehouse_read | serving_create 
+----------------+--------------+----------------+----------------
+ t              | t            | f              | f
+(1 row)
+
