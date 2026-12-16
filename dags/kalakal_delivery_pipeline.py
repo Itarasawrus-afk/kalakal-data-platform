@@ -14,9 +14,30 @@ from etl.delivery_manifest import LANDING_DIR, read_delivery_manifests, select_e
 from etl.delivery_ingestion import classify_entries
 from datetime import date, timedelta as day_delta
 import re
+from functools import wraps
+from etl.pipeline_audit import start_run, finish_run, record_quality_results
 
 
 MANILA = "Asia/Manila"
+
+
+def audit_preflight(fn):
+    @wraps(fn)
+    def wrapped(*args, **kwargs):
+        context = get_current_context()
+        ti = context["ti"]
+        run_id = f"kalakal_delivery_pipeline__{ti.run_id}__{fn.__name__}__attempt_{ti.try_number}"
+        start_run(run_id, ti.dag_id, "PREFLIGHT")
+        try:
+            result = fn(*args, **kwargs)
+        except Exception as exc:
+            record_quality_results(run_id, [{"check_name": fn.__name__, "expected_value": 1, "actual_value": 0, "difference": -1, "check_status": "FAIL", "is_blocking": True, "details": str(exc)}])
+            finish_run(run_id, "FAILED", str(exc))
+            raise
+        record_quality_results(run_id, [{"check_name": fn.__name__, "expected_value": 1, "actual_value": 1, "difference": 0, "check_status": "PASS", "is_blocking": True, "details": json.dumps(result, default=str)}])
+        finish_run(run_id, "SUCCESS")
+        return result
+    return wrapped
 
 
 def notify_failure(context):
@@ -66,6 +87,7 @@ def notify_failure(context):
 def kalakal_delivery_pipeline():
 
     @task
+    @audit_preflight
     def resolve_delivery():
         context = get_current_context()
         conf = context["dag_run"].conf or {}
@@ -80,7 +102,7 @@ def kalakal_delivery_pipeline():
                 key=lambda n: int(re.search(r"\d+", n).group()),
             )
             if discovered:
-                names = list(dict.fromkeys([n for n in names if n != "MANIFEST.csv"] + discovered))
+                names = list(dict.fromkeys([n for n in names if n != "MANIFEST.csv" and n not in discovered] + discovered))
             elif not names:
                 names = ["MANIFEST.csv"]
         if isinstance(names, str):
@@ -91,15 +113,16 @@ def kalakal_delivery_pipeline():
         if not isinstance(baseline, bool):
             raise ValueError("initialize_baseline must be boolean")
         # A new delivery or correction takes precedence over daily slicing.
-        if business_date is None and not baseline and str(context["dag_run"].run_type) == "scheduled":
+        if business_date is None and not baseline and context["dag_run"].run_id.startswith("scheduled__"):
             changed = any(e["processing_status"] != "unchanged" for e in classify_entries(entries))
             if not changed:
-                target = context["data_interval_end"].in_timezone(MANILA).date() - day_delta(days=1)
+                target = pendulum.instance(context["logical_date"]).in_timezone(MANILA).date() - day_delta(days=1)
                 business_date = target.isoformat()
         return {"manifest_names": names, "business_date": business_date,
                 "initialize_baseline": baseline, "fingerprint": get_delivery_fingerprint(names)}
 
     @task
+    @audit_preflight
     def validate_delivery(plan):
         entries = read_delivery_manifests(plan["manifest_names"])
         selected = select_entries(entries, plan["business_date"])
