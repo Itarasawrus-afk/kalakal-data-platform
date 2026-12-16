@@ -1,0 +1,1 @@
+\copy (SELECT file_path, sha256, parser_version, rows_in, rows_loaded, rows_quarantined, rows_in - rows_loaded - rows_quarantined AS difference FROM raw.file_manifest ORDER BY file_path) TO STDOUT WITH CSV HEADER
