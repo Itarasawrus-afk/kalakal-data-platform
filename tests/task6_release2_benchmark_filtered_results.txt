@@ -1,4 +1,4 @@
-﻿Timing is on.
+Timing is on.
 Pager usage is off.
 === Filtered POS Sales ===
                                                                                                QUERY PLAN

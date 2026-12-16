@@ -1,4 +1,4 @@
-﻿airflow-scheduler-1  | 2026-12-16T05:50:01.658009Z [info     ] [PASS] dim_store_overlapping_intervals | Expected: 0 | Actual: 0 | Difference: 0 [task.stdout]
+airflow-scheduler-1  | 2026-12-16T05:50:01.658009Z [info     ] [PASS] dim_store_overlapping_intervals | Expected: 0 | Actual: 0 | Difference: 0 [task.stdout]
 airflow-scheduler-1  | 2026-12-16T05:50:01.681935Z [info     ] [PASS] dim_store_invalid_current_end_date | Expected: 0 | Actual: 0 | Difference: 0 [task.stdout]
 airflow-scheduler-1  | 2026-12-16T05:50:01.711614Z [info     ] [PASS] dim_product_invalid_current_versions | Expected: 0 | Actual: 0 | Difference: 0 [task.stdout]
 airflow-scheduler-1  | 2026-12-16T05:50:01.734498Z [info     ] [PASS] dim_product_invalid_intervals | Expected: 0 | Actual: 0 | Difference: 0 [task.stdout]

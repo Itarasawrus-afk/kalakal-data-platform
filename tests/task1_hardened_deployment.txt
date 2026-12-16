@@ -1,10 +1,10 @@
-﻿NAME                                            IMAGE                        COMMAND                  SERVICE                 CREATED          STATUS                     PORTS
+NAME                                            IMAGE                        COMMAND                  SERVICE                 CREATED          STATUS                     PORTS
 kalakal-data-platform-airflow-apiserver-1       kalakal-airflow:3.4.0        "/usr/bin/dumb-init ΓÇª"   airflow-apiserver       5 minutes ago    Up 4 minutes (healthy)     0.0.0.0:8080->8080/tcp, [::]:8080->8080/tcp
 kalakal-data-platform-airflow-dag-processor-1   kalakal-airflow:3.4.0        "/usr/bin/dumb-init ΓÇª"   airflow-dag-processor   5 minutes ago    Up 4 minutes (healthy)     8080/tcp
-kalakal-data-platform-airflow-init-1            kalakal-airflow:3.4.0        "/bin/bash -c 'set -ΓÇª"   airflow-init            5 minutes ago    Exited (0) 4 minutes ago   
+kalakal-data-platform-airflow-init-1            kalakal-airflow:3.4.0        "/bin/bash -c 'set -ΓÇª"   airflow-init            5 minutes ago    Exited (0) 4 minutes ago
 kalakal-data-platform-airflow-scheduler-1       kalakal-airflow:3.4.0        "/usr/bin/dumb-init ΓÇª"   airflow-scheduler       5 minutes ago    Up 4 minutes (healthy)     8080/tcp
 kalakal-data-platform-metabase-1                metabase/metabase:v0.50.25   "/app/run_metabase.sh"   metabase                4 days ago       Up 48 minutes (healthy)    0.0.0.0:3000->3000/tcp, [::]:3000->3000/tcp
-kalakal-data-platform-metabase-bootstrap-1      python:3.12.8-slim           "python -u bootstrapΓÇª"   metabase-bootstrap      47 minutes ago   Exited (0) 4 minutes ago   
+kalakal-data-platform-metabase-bootstrap-1      python:3.12.8-slim           "python -u bootstrapΓÇª"   metabase-bootstrap      47 minutes ago   Exited (0) 4 minutes ago
 kalakal-data-platform-postgres-airflow-1        postgres:16.4                "docker-entrypoint.sΓÇª"   postgres-airflow        47 minutes ago   Up 47 minutes (healthy)    5432/tcp
 kalakal-data-platform-postgres-dw-1             postgres:16.4                "docker-entrypoint.sΓÇª"   postgres-dw             5 minutes ago    Up 5 minutes (healthy)     0.0.0.0:5433->5432/tcp, [::]:5433->5432/tcp
 No broken requirements found.
@@ -459,7 +459,7 @@ metabase-bootstrap-1  | Metabase is healthy.
 metabase-bootstrap-1  | Metabase is already initialized.
 metabase-bootstrap-1  | Read-only warehouse connection already exists.
 metabase-bootstrap-1  | Dashboard already exists.
-metabase-bootstrap-1  | 
+metabase-bootstrap-1  |
 metabase-bootstrap-1  | DASHBOARD VALIDATION
 metabase-bootstrap-1  | Saved questions: 10/10 [PASS]
 metabase-bootstrap-1  | Dashboard cards: 13/13 [PASS]
@@ -475,7 +475,7 @@ metabase-bootstrap-1  | Metabase is healthy.
 metabase-bootstrap-1  | Metabase is already initialized.
 metabase-bootstrap-1  | Read-only warehouse connection already exists.
 metabase-bootstrap-1  | Dashboard already exists.
-metabase-bootstrap-1  | 
+metabase-bootstrap-1  |
 metabase-bootstrap-1  | DASHBOARD VALIDATION
 metabase-bootstrap-1  | Saved questions: 10/10 [PASS]
 metabase-bootstrap-1  | Dashboard cards: 13/13 [PASS]

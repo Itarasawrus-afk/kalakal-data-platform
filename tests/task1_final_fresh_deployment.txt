@@ -1,10 +1,10 @@
-﻿NAME                                               IMAGE                        COMMAND                  SERVICE                 CREATED         STATUS                     PORTS
+NAME                                               IMAGE                        COMMAND                  SERVICE                 CREATED         STATUS                     PORTS
 kalakal-fresh-validation-airflow-apiserver-1       kalakal-airflow:3.4.0        "/usr/bin/dumb-init ΓÇª"   airflow-apiserver       5 minutes ago   Up 4 minutes (healthy)     0.0.0.0:8081->8080/tcp, [::]:8081->8080/tcp
 kalakal-fresh-validation-airflow-dag-processor-1   kalakal-airflow:3.4.0        "/usr/bin/dumb-init ΓÇª"   airflow-dag-processor   5 minutes ago   Up 4 minutes (healthy)     8080/tcp
-kalakal-fresh-validation-airflow-init-1            kalakal-airflow:3.4.0        "/bin/bash -c 'set -ΓÇª"   airflow-init            5 minutes ago   Exited (0) 4 minutes ago   
+kalakal-fresh-validation-airflow-init-1            kalakal-airflow:3.4.0        "/bin/bash -c 'set -ΓÇª"   airflow-init            5 minutes ago   Exited (0) 4 minutes ago
 kalakal-fresh-validation-airflow-scheduler-1       kalakal-airflow:3.4.0        "/usr/bin/dumb-init ΓÇª"   airflow-scheduler       5 minutes ago   Up 4 minutes (healthy)     8080/tcp
 kalakal-fresh-validation-metabase-1                metabase/metabase:v0.50.25   "/app/run_metabase.sh"   metabase                5 minutes ago   Up 5 minutes (healthy)     0.0.0.0:3003->3000/tcp, [::]:3003->3000/tcp
-kalakal-fresh-validation-metabase-bootstrap-1      python:3.12.8-slim           "python -u bootstrapΓÇª"   metabase-bootstrap      5 minutes ago   Exited (0) 2 minutes ago   
+kalakal-fresh-validation-metabase-bootstrap-1      python:3.12.8-slim           "python -u bootstrapΓÇª"   metabase-bootstrap      5 minutes ago   Exited (0) 2 minutes ago
 kalakal-fresh-validation-postgres-airflow-1        postgres:16.4                "docker-entrypoint.sΓÇª"   postgres-airflow        5 minutes ago   Up 5 minutes (healthy)     5432/tcp
 kalakal-fresh-validation-postgres-dw-1             postgres:16.4                "docker-entrypoint.sΓÇª"   postgres-dw             5 minutes ago   Up 5 minutes (healthy)     0.0.0.0:5434->5432/tcp, [::]:5434->5432/tcp
 metabase-bootstrap-1  | ============================================================
@@ -55,7 +55,7 @@ airflow-init-1        | 2026-12-16T06:34:17.653603Z [info     ] Database migrati
 airflow-init-1        | Executing 00_ingestion_migration.sql
 metabase-bootstrap-1  | Restored: Q5. How do in-store and completed online merchandise sales compare over time?
 metabase-bootstrap-1  | Restored: Q6. How does sales performance differ when classified by historical versus current store formats?
-metabase-bootstrap-1  | 
+metabase-bootstrap-1  |
 metabase-bootstrap-1  | RESTORATION VALIDATION
 metabase-bootstrap-1  | Saved questions: 10/10 [PASS]
 metabase-bootstrap-1  | Dashboard cards: 13/13 [PASS]
@@ -66,16 +66,16 @@ airflow-init-1        | Executing 09_warehouse_state.sql
 airflow-init-1        | Warehouse initialization completed.
 metabase-bootstrap-1  | Global filters: 3/3 [PASS]
 metabase-bootstrap-1  | Filter connections: 30/30 [PASS]
-metabase-bootstrap-1  | 
+metabase-bootstrap-1  |
 metabase-bootstrap-1  | RESTORATION SUCCESSFUL
 metabase-bootstrap-1  | http://metabase:3000/dashboard/2
-metabase-bootstrap-1  | 
+metabase-bootstrap-1  |
 metabase-bootstrap-1  | DASHBOARD VALIDATION
 metabase-bootstrap-1  | Saved questions: 10/10 [PASS]
 metabase-bootstrap-1  | Dashboard cards: 13/13 [PASS]
 metabase-bootstrap-1  | Global filters: 3/3 [PASS]
 metabase-bootstrap-1  | Filter connections: 30/30 [PASS]
-metabase-bootstrap-1  | 
+metabase-bootstrap-1  |
 metabase-bootstrap-1  | BOOTSTRAP SUCCESSFUL
 metabase-bootstrap-1  | http://metabase:3000/dashboard/2
 DRIVER    VOLUME NAME
@@ -86,8 +86,7 @@ local     kalakal-fresh-validation_airflow-db-volume
 local     kalakal-fresh-validation_dw-db-volume
 local     kalakal-fresh-validation_metabase-data
 No broken requirements found.
- serving_access | serving_read | warehouse_read | serving_create 
+ serving_access | serving_read | warehouse_read | serving_create
 ----------------+--------------+----------------+----------------
  t              | t            | f              | f
 (1 row)
-

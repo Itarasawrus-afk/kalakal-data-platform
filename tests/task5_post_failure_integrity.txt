@@ -1,4 +1,4 @@
-﻿     fact_table     |  count   
+     fact_table     |  count
 --------------------+----------
  Order Fulfillment  |   475491
  Online Sales       |  1583276
@@ -6,8 +6,7 @@
  POS Sales          | 10268930
 (4 rows)
 
- state_id |                       staging_fingerprint                        |                       last_successful_run_id                        |         refreshed_at          | needs_rebuild 
+ state_id |                       staging_fingerprint                        |                       last_successful_run_id                        |         refreshed_at          | needs_rebuild
 ----------+------------------------------------------------------------------+---------------------------------------------------------------------+-------------------------------+---------------
         1 | 4d3e3dae07c5dcf410d7588b93eb364d7bab0cf91d596b3136b5694e636fa8a4 | kalakal_delivery_pipeline__manual__2026-12-15T11:18:38.600471+00:00 | 2026-12-15 11:30:35.448357+00 | f
 (1 row)
-
