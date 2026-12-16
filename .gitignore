@@ -23,3 +23,5 @@ logs-fresh-test/
 *.mv.db
 *.trace.db
 *.bak
+
+/kalakal_task4_task5_integration.zip
